@@ -1,4 +1,6 @@
-# Edgar（张万江）| 3D 交互式作品集
+<p align="right"><strong>中文</strong> | <a href="./README_EN.md">English</a></p>
+
+# Edgar 的个人作品集
 
 > 基于 **React 19 + React Three Fiber + Three.js + GSAP + Vite** 打造的创意 3D 开发者作品集。
 > 一座可以"走"进去的手绘风格长廊：推开每一扇门，进入关于我、作品画廊、工作室与联系的房间。
@@ -54,8 +56,8 @@ src/
 - **deaify** — 去 AI 化的代码 / 文本工具套件（算法向）
 - **novel-to-script** — AI 小说转剧本工具
 - **flowboard** — 单文件、零依赖的实时协作白板
-- **dagongren-ledger** — 单文件离线记账 + 真实时薪工作台
-- **asr-learning-path** — ASR 语音识别学习路线
+- **时值 · Workhour Ledger** — 单文件离线记账 + 真实时薪工作台
+- **听径 · Speech Atlas** — ASR 语音识别学习路线
 
 ## 🛰️ 部署
 
