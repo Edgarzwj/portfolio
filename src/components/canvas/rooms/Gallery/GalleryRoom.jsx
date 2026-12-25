@@ -1,6 +1,7 @@
 import { useRef, useState, useMemo, useEffect, forwardRef, useImperativeHandle, memo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text, useTexture, Float, PositionalAudio } from '@react-three/drei';
+import { useTexture, Float, PositionalAudio } from '@react-three/drei';
+import CjkText from '../../common/CjkText';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { Observer } from 'gsap/all';
@@ -34,67 +35,146 @@ export const GALLERY_INTERACTION_AUDIO_SETTINGS = {
 };
 
 // Define the unique projects and their textures
-// TODO: 替换为你的真实项目（图片/文案/链接）。当前为占位。
 // 真实项目：来自 github.com/Edgarzwj（张万江 / Edgar）
-// 封面图暂复用仓库内现成 *_przod.webp 占位（后续可替换为各项目真实截图）
+// 封面图由 scripts/generate_covers.js 生成（线稿 + 悬停上色两版），可替换为真实截图
 const FALLBACK_PROJECTS = [
+    // url: null = 还没有可公开访问的页面，按钮只显示 action 文字、不能点
+    {
+        id: 'ppt-beauty-handbook',
+        title: '有章 · PPT 美化手册',
+        front: '/textures/gallery/ppt_cover.webp',
+        painted: '/textures/gallery/ppt_cover_painted.webp',
+        url: 'https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/ppt-beauty-handbook',
+        description: '把笔记和数据做成可编辑的 PowerPoint：先想清楚给谁看、看完要做什么，再决定页面突出哪个数。计划在 Agensi 上架，先看公开案例。',
+        techStack: ['/textures/gallery/pptlogo.webp', '/textures/gallery/skilllogo.webp'],
+        action: 'VIEW CASE',
+    },
+    {
+        id: 'product-design-gallery',
+        title: '产品设计手册 · DESIGN GUIDE',
+        front: '/textures/gallery/design_cover.webp',
+        painted: '/textures/gallery/design_cover_painted.webp',
+        url: 'https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/product-design-gallery',
+        description: '同一个操作做两版设计，并排比较、记录差别，再给团队一份能重复的验收方法。计划在 Agensi 上架，先看公开案例。',
+        techStack: ['/textures/gallery/skilllogo.webp', '/textures/gallery/htmllogo.webp'],
+        action: 'VIEW CASE',
+    },
+    {
+        id: 'recall',
+        title: 'RECALL · 决策召回',
+        front: '/textures/gallery/recall_cover.webp',
+        painted: '/textures/gallery/recall_cover_painted.webp',
+        url: 'https://www.agensi.io/skills/recall-search-your-project-decision-log',
+        description: '问一句「当初为什么这么定」，Recall 就从本地决策记录里找回原始理由和后来的结果。数据只留在你的电脑上，已在 Agensi 上架。',
+        techStack: ['/textures/gallery/skilllogo.webp', '/textures/gallery/jslogo.webp'],
+        action: 'VIEW ON AGENSI',
+    },
     {
         id: 'flowboard',
         title: 'FLOWBOARD · 协作白板',
-        front: '/textures/gallery/onestrike_przod.webp',
-        painted: '/textures/gallery/onestrike_przod_painted.webp',
+        front: '/textures/gallery/flowboard_cover.webp',
+        painted: '/textures/gallery/flowboard_cover_painted.webp',
         url: 'https://github.com/Edgarzwj/flowboard',
-        description: '单文件、零依赖的 Miro 风格实时协作白板原型，基于 Canvas + 原生 JS。打开即画，适合头脑风暴与流程图梳理。',
-        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/jslogo.webp', '/textures/gallery/csslogo.webp']
+        description: '单文件、零依赖的 Miro 风格白板原型，基于 Canvas + 原生 JS。打开即画，适合头脑风暴与流程图梳理。',
+        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/jslogo.webp'],
+    },
+    {
+        id: 'dagongren-ledger',
+        title: '打工人小账本 · LEDGER',
+        front: '/textures/gallery/ledger_cover.webp',
+        painted: '/textures/gallery/ledger_cover_painted.webp',
+        url: 'https://github.com/Edgarzwj/dagongren-ledger',
+        description: '单文件离线个人记账 + 真实时薪工作台，手机/电脑通用、零依赖。看清自己每一分钟到底值多少钱。',
+        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/jslogo.webp'],
     },
     {
         id: 'deaify',
         title: 'DEAIFY · 去 AI 味',
-        front: '/textures/gallery/deaify_przod.webp',
-        painted: '/textures/gallery/deaify_przod_painted.webp',
+        front: '/textures/gallery/deaify_cover.webp',
+        painted: '/textures/gallery/deaify_cover_painted.webp',
         url: 'https://github.com/Edgarzwj/deaify',
         description: '面向算法与系统代码的「去 AI 化」工具套件，让 AI 生成或改写的代码读起来像人写的——预防与修复双管齐下。',
-        techStack: ['/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp']
+        techStack: ['/textures/gallery/pylogo.webp', '/textures/gallery/skilllogo.webp'],
     },
     {
-        id: 'dagongren-ledger',
-        title: '打工仁账本 · LEDGER',
-        front: '/textures/gallery/datapool_przod.webp',
-        painted: '/textures/gallery/datapool_przod_painted.webp',
-        url: 'https://github.com/Edgarzwj/dagongren-ledger',
-        description: '单文件离线个人记账 + 真实时薪工作台，手机/电脑通用、零依赖。看清自己每一分钟到底值多少钱。',
-        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/jslogo.webp', '/textures/gallery/csslogo.webp']
+        id: 'passage-atelier',
+        title: '行程报价 · PASSAGE',
+        front: '/textures/gallery/passage_cover.webp',
+        painted: '/textures/gallery/passage_cover_painted.webp',
+        url: 'https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/passage-atelier',
+        description: '把旅行需求变成逐日行程和一份能逐行核对的报价：房晚、门票和共用车分开算，还没报价的项目会一直标出来。',
+        techStack: ['/textures/gallery/skilllogo.webp', '/textures/gallery/mdlogo.webp'],
+        action: 'VIEW CASE',
     },
     {
-        id: 'onestrike',
-        title: '一太刀 · ONE STRIKE',
-        front: '/textures/gallery/onestrike_przod.webp',
-        painted: '/textures/gallery/onestrike_przod_painted.webp',
-        url: 'https://github.com/Edgarzwj',
-        description: '像素水墨风武士浏览器游戏，主打移动端。一刀定胜负的极简玩法，内置「支持作者」变现通道。',
-        techStack: ['/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp']
+        id: 'strata-verify',
+        title: '验证核对 · STRATA VERIFY',
+        front: '/textures/gallery/strata_cover.webp',
+        painted: '/textures/gallery/strata_cover_painted.webp',
+        url: 'https://github.com/Edgarzwj/Edgarzwj/blob/main/skills/strata-verify/SKILL.md',
+        description: '核对两个环境里到底测的是哪个 Git 版本，把真正通过的测试和跳过的用例、过期的报告分开。',
+        techStack: ['/textures/gallery/skilllogo.webp', '/textures/gallery/mdlogo.webp'],
+        action: 'VIEW SKILL',
     },
     {
         id: 'novel-to-script',
         title: '小说转剧本 · NOVEL>SCRIPT',
-        front: '/textures/gallery/noveltoscript_przod.webp',
-        painted: '/textures/gallery/noveltoscript_przod_painted.webp',
+        front: '/textures/gallery/noveltoscript_cover.webp',
+        painted: '/textures/gallery/noveltoscript_cover_painted.webp',
         url: 'https://github.com/Edgarzwj/novel-to-script',
         description: 'AI 小说转剧本工具，七牛云实战项目。把长篇小说自动拆解为可拍摄的剧本结构。',
-        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/jslogo.webp']
+        techStack: ['/textures/gallery/pylogo.webp', '/textures/gallery/htmllogo.webp'],
+    },
+    {
+        id: 'deepseek-harness-launcher',
+        title: '一键启动器 · LAUNCHER',
+        front: '/textures/gallery/launcher_cover.webp',
+        painted: '/textures/gallery/launcher_cover_painted.webp',
+        url: 'https://github.com/Edgarzwj/DeepSeek-Harness-Launcher',
+        description: '双击就能启动 DeepSeek Harness 的 Windows 桌面应用，自动准备 Node.js，不用敲命令行。社区工具，非官方出品。',
+        techStack: ['/textures/gallery/pylogo.webp'],
+    },
+    {
+        id: 'knowledge-reviews',
+        title: '知识综述 · REVIEWS',
+        front: '/textures/gallery/reviews_cover.webp',
+        painted: '/textures/gallery/reviews_cover_painted.webp',
+        url: 'https://github.com/Edgarzwj/knowledge-reviews',
+        description: '把一次真实的知识库检索变成单文件综述报告：每个论点都带来源角标，点开就能溯源，同一份输入得到同一份输出。',
+        techStack: ['/textures/gallery/pylogo.webp', '/textures/gallery/htmllogo.webp'],
+    },
+    {
+        id: 'xijing-storyframe',
+        title: '叙镜 · STORYFRAME',
+        front: '/textures/gallery/storyframe_cover.webp',
+        painted: '/textures/gallery/storyframe_cover_painted.webp',
+        url: `${import.meta.env.BASE_URL}media/paradise.mp4`,
+        description: '影像创作工作台，从小说、分镜到成片都在一处完成。先看用它做的像素短片《乐园》，工具源码不公开。',
+        techStack: ['/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp'],
+        action: 'WATCH FILM',
     },
     {
         id: 'asr-learning-path',
         title: 'ASR 学习路线 · LEARNING PATH',
-        front: '/textures/gallery/youngmultiprzod.webp',
-        painted: '/textures/gallery/youngmultiprzod_painted.webp',
+        front: '/textures/gallery/asr_cover.webp',
+        painted: '/textures/gallery/asr_cover_painted.webp',
         url: 'https://github.com/Edgarzwj/asr-learning-path',
         description: 'ASR 语音识别学习路线与每日打卡记录，配套完整技术教材，系统梳理从信号到模型的路径。',
-        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/jslogo.webp']
+        techStack: ['/textures/gallery/mdlogo.webp'],
+    },
+    {
+        id: 'onestrike',
+        title: '一太刀 · ONE STRIKE',
+        front: '/textures/gallery/onestrike_cover.webp',
+        painted: '/textures/gallery/onestrike_cover_painted.webp',
+        url: null,
+        description: '像素水墨风武士浏览器游戏，主打移动端，一刀定胜负。项目正在整理，整理好后开放。',
+        techStack: ['/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp'],
+        action: 'COMING SOON',
     },
 ];
 
-const PROJECT_COUNT = 10; // Keep the count for the infinite scroll feel
+const PROJECT_COUNT = Math.max(10, FALLBACK_PROJECTS.length); // At least 10 for the infinite scroll feel
 const GAP = 2.5;
 
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
@@ -258,7 +338,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         const names = [
             'csslogo', 'elementorlogo', 'firebaselogo', 'htmllogo',
             'jslogo', 'netlifylogo', 'phplogo', 'reactlogo',
-            'tailwindlogo', 'wordpresslogo'
+            'tailwindlogo', 'wordpresslogo', 'pylogo', 'pptlogo', 'skilllogo', 'mdlogo'
         ];
         return names.map(name => {
             if (!canHover) return `/textures/gallery/${name}.webp`;
@@ -724,6 +804,9 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
     const [btnHovered, setBtnHovered] = useState(false);
     const [isAnimating, setIsAnimating] = useState(false);  // True ONLY during flip animation
     const [isScrolling, setIsScrolling] = useState(false);  // True during scroll phase
+    // Back side is (being) shown: the button works right away instead of after the whole animation
+    const [isFlipped, setIsFlipped] = useState(false);
+    const buttonActive = (isSelected || isFlipped) && !isTransitioning && Boolean(project.url);
 
     // Random sway properties
     const swaySpeed = useRef(Math.random() * 0.2 + 0.3); // Slower sway speed
@@ -746,6 +829,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         closeCard: () => {
             return new Promise((resolve) => {
                 setIsAnimating(true);
+                setIsFlipped(false);
                 playPaperSound();
 
                 const timeline = gsap.timeline({
@@ -825,6 +909,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 scrollToIndex(index, () => {
                     setIsScrolling(false);
                     setIsAnimating(true);
+                    setIsFlipped(true);
                     playPaperSound();
 
                     const isMobile = window.innerWidth < 768;
@@ -953,7 +1038,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
 
     // Cursor change on hover
     useEffect(() => {
-        if (btnHovered && isSelected) {
+        if (btnHovered && buttonActive) {
             document.body.style.cursor = 'pointer';
         } else if (hovered && !isSelected) {
             document.body.style.cursor = 'pointer';
@@ -961,7 +1046,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
             document.body.style.cursor = 'auto';
         }
         return () => { document.body.style.cursor = 'auto'; };
-    }, [hovered, isSelected, btnHovered]);
+    }, [hovered, isSelected, btnHovered, buttonActive]);
 
     useFrame((state) => {
         if (!cardRef.current) return;
@@ -1180,7 +1265,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     </mesh>
 
                     {/* Warstwa 2: Napis OPEN PROJECT (bez eventów) */}
-                    <Text
+                    <CjkText
                         ref={openTextRef}
                         position={[0, 0, 0.01]}
                         fontSize={0.11}
@@ -1190,26 +1275,26 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         anchorY="middle"
                         fillOpacity={0} // Start hidden
                     >
-                        OPEN PROJECT
-                    </Text>
+                        {project.action || 'OPEN PROJECT'}
+                    </CjkText>
 
                     {/* Warstwa 3: Niewidoczny hit-area pokrywający cały przycisk - łapie WSZYSTKIE eventy */}
                     <mesh
                         position={[0, 0, 0.02]}
                         onClick={(e) => {
-                            if (isSelected && !isTransitioning) {
+                            if (buttonActive) {
                                 e.stopPropagation();
-                                window.open(project.url, '_blank');
+                                window.open(project.url, '_blank', 'noopener,noreferrer');
                             }
                         }}
                         onPointerEnter={(e) => {
-                            if (isSelected && !isTransitioning) {
+                            if (buttonActive) {
                                 e.stopPropagation();
                                 setBtnHovered(true);
                             }
                         }}
                         onPointerLeave={(e) => {
-                            if (isSelected && !isTransitioning) {
+                            if (buttonActive) {
                                 e.stopPropagation();
                             }
                             setBtnHovered(false);
@@ -1226,7 +1311,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     position={[0, -0.5, 0]} // Miejsce u góry (gdy Y=0.75 to dół, to Y=-0.4 to góra)
                     rotation={[Math.PI, 0, 0]}
                 >
-                    <Text
+                    <CjkText
                         ref={detailsTextRef1}
                         position={[0, 0.28, 0.01]} // Względem środka detailsGroupRef, wyżej
                         fontSize={0.10}
@@ -1237,9 +1322,9 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         fillOpacity={0} // Start hidden
                     >
                         PROJECT DETAILS:
-                    </Text>
+                    </CjkText>
 
-                    <Text
+                    <CjkText
                         ref={detailsTextRef2}
                         position={[0, 0.2, 0.01]} // Poniżej nagłówka
                         fontSize={0.06}
@@ -1253,7 +1338,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         fillOpacity={0} // Start hidden
                     >
                         {project.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco."}
-                    </Text>
+                    </CjkText>
                 </group>
 
                 {/* === SEKCJA TECH STACK NA PLECACH KARTKI === */}
@@ -1262,7 +1347,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     position={[0, 0.30, 0]} // Pomiędzy Project Details a przyciskiem Open Project
                     rotation={[Math.PI, 0, 0]}
                 >
-                    <Text
+                    <CjkText
                         ref={techTextRef}
                         position={[0, 0.15, 0.01]}
                         fontSize={0.08}
@@ -1273,14 +1358,15 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         fillOpacity={0} // Start hidden
                     >
                         TECH STACK
-                    </Text>
+                    </CjkText>
 
                     {/* Kontener na loga układane poziomo */}
                     <group position={[0, -0.05, 0.01]}>
                         {project.techStack && project.techStack.map((logoPath, idx) => {
                             // Rozstawienie kwadracików (4 sztuki wyśrodkowane)
                             const spacing = 0.30;
-                            const startX = -((project.techStack.length - 1) * spacing) / 2;
+                            // The back has four frames: an odd number of logos shifts by half a step to sit inside them
+                            const startX = -((project.techStack.length - 1) * spacing) / 2 - (project.techStack.length % 2 ? spacing / 2 : 0);
                             const xPos = startX + (idx * spacing);
 
                             return (
@@ -1303,18 +1389,21 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                   color: kolor napisu
                   font: opcjonalnie dajesz tu inną czcionkę z folderu /public/fonts/
                 */}
-                <Text
+                <CjkText
                     ref={textRef}
                     position={[0, 0.7, 0]} // Tylko dwa pierwsze parametry [X, Y] mają tutaj znaczenie
-                    fontSize={0.20}
+                    fontSize={0.15}
+                    maxWidth={1.35}
+                    lineHeight={1.2}
+                    textAlign="center"
                     color="#1c1c1c"
                     font="/fonts/CabinSketch-Bold.ttf"
                     anchorX="center"
                     anchorY="middle"
                     fillOpacity={0} // Start hidden
                 >
-                    {project.title}
-                </Text>
+                    {project.title.replace(' · ', '\n')}
+                </CjkText>
 
                 <PositionalAudio
                     ref={paperAudioRef}

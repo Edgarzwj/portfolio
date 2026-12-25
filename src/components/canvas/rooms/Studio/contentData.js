@@ -4,10 +4,38 @@
  * This file contains all content items for the Studio monitor tower.
  * Each item will be displayed on a monitor in the tower.
  * 
- * Platforms: 'youtube', 'blog', 'tiktok'
+ * Platforms: 'demo' (TV), 'case' and 'article' (monitor), 'douyin' (phone), ...
  */
 
 export const PLATFORM_CONFIG = {
+    demo: {
+        color: '#8FC4EC',
+        accentColor: '#4B5D78',
+        icon: '▶',
+        label: 'Demo',
+        shape: 'tv',
+    },
+    film: {
+        color: '#F2705C',
+        accentColor: '#4B5D78',
+        icon: '▶',
+        label: '短片',
+        shape: 'tv',
+    },
+    case: {
+        color: '#B9A7E6',
+        accentColor: '#4B5D78',
+        icon: '✓',
+        label: '案例',
+        shape: 'monitor',
+    },
+    article: {
+        color: '#FFD35C',
+        accentColor: '#4B5D78',
+        icon: '¶',
+        label: '文章',
+        shape: 'monitor',
+    },
     youtube: {
         color: '#FF0000',
         accentColor: '#cc0000',
@@ -28,6 +56,13 @@ export const PLATFORM_CONFIG = {
         icon: '🎵',
         label: 'TikTok',
         shape: 'phone', // Vertical phone
+    },
+    douyin: {
+        color: '#00F2EA',
+        accentColor: '#FF0050',
+        icon: '♪',
+        label: '抖音',
+        shape: 'phone',
     },
     instagram: {
         color: '#E1306C',
@@ -59,157 +94,128 @@ export const PLATFORM_CONFIG = {
     },
 };
 
-// TODO: 替换为你的真实内容（开发日志 / 文章 / 短视频）。当前为占位，围绕你的已知项目。
+// 工作室展位。只放真实内容；还没做好的留空壳：url 写 null，status 写「即将放上」。
+// 有了视频或文章，把空壳的 title / description / url 换掉即可，screen 对应 public/textures/studio/<screen>.webp。
+// 视频放在 public/media，写 video 和 poster 后点开卡片就能直接播放。
+const media = (name) => `${import.meta.env.BASE_URL}media/${name}`;
 const RAW_CONTENT_DATA = [
-    // ============ YouTube / Dev Logs ============
+    // ============ 视频 ============
     {
-        id: 'yt-001',
-        platform: 'youtube',
-        title: '一太刀开发日志 #1 · 像素水墨武士',
-        description: '从零搭一个移动端浏览器武士游戏，记录像素水墨风格的取舍。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj',
-        date: '2026-07-20',
-        views: '—',
-        duration: '12:30',
+        id: 'video-recall',
+        platform: 'demo',
+        title: 'Recall · 演示视频',
+        description: '看 Recall 怎么从决策记录里找回当初的理由。',
+        video: media('recall-demo.mp4'),
+        poster: media('recall-demo.webp'),
+        url: 'https://www.agensi.io/skills/recall-search-your-project-decision-log',
+        screen: 'screen_recall_video',
+        status: '演示视频 · 已在 Agensi 上架',
+        action: '去 Agensi 看看 ↗',
     },
     {
-        id: 'yt-002',
-        platform: 'youtube',
-        title: 'DEAIFY：让 AI 代码去 AI 化',
-        description: '演示如何用 deaify 技能把 AI 生成的算法代码改得像人写的。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj/deaify',
-        date: '2026-06-15',
-        views: '—',
-        duration: '08:12',
-    },
-    {
-        id: 'yt-003',
-        platform: 'youtube',
-        title: 'NOVEL>SCRIPT 小说转剧本演示',
-        description: '把一章小说自动拆成镜头脚本，开源工具实操。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj/novel-to-script',
-        date: '2026-05-28',
-        views: '—',
-        duration: '10:05',
-    },
-    {
-        id: 'yt-004',
-        platform: 'youtube',
-        title: '数据池管理界面巡览',
-        description: '前端规则库（design-rules / rules-index / design-systems）怎么用。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj',
-        date: '2026-04-10',
-        views: '—',
-        duration: '06:48',
+        id: 'film-paradise',
+        platform: 'film',
+        title: '乐园 · 天空放映社',
+        description: '像素风短片，配乐原创。两个小伙伴从放映机出发，跳过海上小岛和蘑菇镇，最后坐上夜里的摩天轮。',
+        video: media('paradise.mp4'),
+        poster: media('paradise.webp'),
+        url: null,
+        screen: 'screen_paradise',
+        status: '叙镜出品 · 3 分 04 秒',
     },
 
-    // ============ Blog / Articles ============
+    // ============ 可以直接试用的 demo ============
     {
-        id: 'blog-001',
-        platform: 'blog',
-        title: '为什么我要做一太刀',
-        description: '关于像素水墨武士游戏的初衷与最小可行玩法。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj',
-        date: '2026-07-01',
-        readTime: '5 min',
+        id: 'demo-recall',
+        platform: 'demo',
+        title: 'Recall · 决策召回',
+        description: '在线试用版，已放入示例决策。写下你正面临的选择，看它找回哪些旧决定。',
+        url: `${import.meta.env.BASE_URL}demos/recall/`,
+        screen: 'screen_recall',
+        status: '在线试用',
+        action: '打开 Demo ↗',
     },
     {
-        id: 'blog-002',
-        platform: 'blog',
-        title: 'DEAIFY 设计思路',
-        description: '去 AI 化不是润色，而是还原工程师的表达习惯。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj/deaify',
-        date: '2026-06-02',
-        readTime: '8 min',
+        id: 'demo-flowboard',
+        platform: 'demo',
+        title: 'FlowBoard · 协作白板',
+        description: '无限画布、便签、连线和画笔，打开就能画。内容只存在你的浏览器里。',
+        url: 'https://edgarzwj.github.io/flowboard/',
+        screen: 'screen_flowboard',
+        status: '在线试用',
+        action: '打开 Demo ↗',
     },
     {
-        id: 'blog-003',
-        platform: 'blog',
-        title: 'AI 小说转剧本工作流',
-        description: '从文本解析到镜头分镜的可复用管线。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj/novel-to-script',
-        date: '2026-05-12',
-        readTime: '6 min',
-    },
-    {
-        id: 'blog-004',
-        platform: 'blog',
-        title: '前端规则库怎么用',
-        description: '用现成设计规则仓库自动加载，而不是手写提示词。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj',
-        date: '2026-04-20',
-        readTime: '7 min',
+        id: 'demo-ledger',
+        platform: 'demo',
+        title: '打工人小账本',
+        description: '记账、固定支出和真实时薪都在一页里。先看示例数据，再换成你自己的。',
+        url: `${import.meta.env.BASE_URL}demos/ledger/`,
+        screen: 'screen_ledger',
+        status: '在线试用',
+        action: '打开 Demo ↗',
     },
 
-    // ============ TikTok / Reels ============
+    // ============ 准备在 Agensi 上架的手册：公开案例 ============
     {
-        id: 'tt-001',
-        platform: 'tiktok',
-        title: '像素武士一刀特效 ✨',
-        description: '浏览器里的水墨斩击，纯前端实现。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj',
-        date: '2026-07-18',
-        views: '—',
-        likes: '—',
+        id: 'case-ppt',
+        platform: 'case',
+        title: '同一份周报，为什么两个人先看不同的网点？',
+        description: '有章 PPT 美化手册的公开案例：查积压看比例，派工单看数量，页面重点随读者的任务改变。',
+        url: 'https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/ppt-beauty-handbook',
+        screen: 'screen_ppt',
+        status: '有章 PPT 美化手册 · 计划在 Agensi 上架',
+        action: '看案例 ↗',
     },
     {
-        id: 'tt-002',
-        platform: 'tiktok',
-        title: '浏览器游戏开发日常',
-        description: '移动端适配的那些坑。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj',
-        date: '2026-06-30',
-        views: '—',
-        likes: '—',
+        id: 'case-design',
+        platform: 'case',
+        title: '重试一个失败的文件，另外两份还能用吗？',
+        description: '产品设计手册的公开案例：重试按钮放在哪里，决定了已经完成的文件会不会被一起打回。',
+        url: 'https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/product-design-gallery',
+        screen: 'screen_design',
+        status: '产品设计手册 · 计划在 Agensi 上架',
+        action: '看案例 ↗',
     },
     {
-        id: 'tt-003',
-        platform: 'tiktok',
-        title: '去 AI 化代码演示',
-        description: '一眼看出 AI 味？看怎么消掉。',
-        thumbnail: null,
-        url: 'https://github.com/Edgarzwj/deaify',
-        date: '2026-05-22',
-        views: '—',
-        likes: '—',
+        id: 'agensi-recall',
+        platform: 'case',
+        title: 'Recall 已在 Agensi 上架',
+        description: '让你的 AI 助手查出项目决策当初的理由，并补记后来的结果。',
+        url: 'https://www.agensi.io/skills/recall-search-your-project-decision-log',
+        screen: 'screen_recall',
+        status: 'Agensi',
+        action: '去 Agensi 看看 ↗',
+    },
+
+    // ============ 空壳：等真实内容 ============
+    {
+        id: 'slot-article',
+        platform: 'article',
+        title: '文章',
+        description: '这个位置留给项目文章和制作笔记。',
+        url: null,
+        screen: 'screen_post',
+        status: '即将放上',
+    },
+
+    // ============ 抖音 ============
+    {
+        id: 'dy-001',
+        platform: 'douyin',
+        title: '我的抖音 · Edgarzmore',
+        description: '在抖音搜索 Edgarzmore，就能找到我。',
+        url: 'https://www.douyin.com/search/Edgarzmore',
+        screen: 'screen_reel',
+        status: '抖音',
     },
 ];
 
-const ytTextures = ['/textures/studio/tvfront_filmikprojektdlamultiego.webp', '/textures/studio/tvfront_filmikedytowaniezdjec.webp'];
-const ytPaintedTextures = ['/textures/studio/tvfront_filmikprojektdlamultiego_painted.webp', '/textures/studio/tvfront_filmikedytowaniezdjec_painted.webp'];
-const blogTextures = ['/textures/studio/monitorfront_postnafbdoublewinner.webp'];
-const blogPaintedTextures = ['/textures/studio/monitorfront_postnafbdoublewinner_painted.webp'];
-const ttTextures = ['/textures/studio/phonefront_followmeontiktok.webp'];
-const ttPaintedTextures = ['/textures/studio/phonefront_followmeontiktok_painted.webp'];
-
-let ytIdx = 0, blogIdx = 0, ttIdx = 0;
-let ytPIdx = 0, blogPIdx = 0, ttPIdx = 0;
-
-export const CONTENT_DATA = RAW_CONTENT_DATA.map((item) => {
-    return {
-        ...item,
-        frontTexture: item.frontTexture || (
-            item.platform === 'youtube' ? ytTextures[ytIdx++ % ytTextures.length] :
-                item.platform === 'blog' ? blogTextures[blogIdx++ % blogTextures.length] :
-                    ttTextures[ttIdx++ % ttTextures.length]
-        ),
-        paintedFrontTexture: item.paintedFrontTexture || (
-            item.platform === 'youtube' ? ytPaintedTextures[ytPIdx++ % ytPaintedTextures.length] :
-                item.platform === 'blog' ? blogPaintedTextures[blogPIdx++ % blogPaintedTextures.length] :
-                    ttPaintedTextures[ttPIdx++ % ttPaintedTextures.length]
-        )
-    };
-});
+export const CONTENT_DATA = RAW_CONTENT_DATA.map((item) => ({
+    ...item,
+    frontTexture: `/textures/studio/${item.screen}.webp`,
+    paintedFrontTexture: `/textures/studio/${item.screen}_painted.webp`,
+}));
 
 // Helper to get content by platform
 export const getContentByPlatform = (platform) => {
@@ -219,5 +225,5 @@ export const getContentByPlatform = (platform) => {
 
 // Get latest content (for "On Air" indicator)
 export const getLatestContent = () => {
-    return [...CONTENT_DATA].sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+    return [...CONTENT_DATA].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))[0];
 };

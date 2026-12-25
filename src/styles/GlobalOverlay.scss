@@ -1,5 +1,30 @@
 // GlobalOverlay Styles - Torn Paper Aesthetic
 
+// Served from this site: Google Fonts is often unreachable in mainland China and would block the page
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Caveat';
+    src: url('/fonts/Caveat.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Gloria Hallelujah';
+    src: url('/fonts/GloriaHallelujah.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 @font-face {
     font-family: 'Cabin Sketch';
     src: url('/fonts/CabinSketch-Bold.ttf') format('truetype');
@@ -141,6 +166,17 @@
     }
 }
 
+.studio-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    background: #1a1a1a;
+    border: 2px solid #1a1a1a;
+    border-radius: 2px;
+    object-fit: contain;
+}
+
 .studio-action-button {
     display: block;
     width: 100%;
@@ -172,6 +208,13 @@
     &:active {
         transform: translateY(1px);
         box-shadow: 2px 2px 0 rgba(26, 26, 26, 0.2);
+    }
+
+    // Empty slot: nothing to open yet
+    &.is-empty {
+        border-style: dashed;
+        color: #777;
+        pointer-events: none;
     }
 }
 

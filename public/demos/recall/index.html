@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recall — 私有决策与经验引擎</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --panel-2: #fbfbfc; --border: #e4e7ec;
+    --text: #1f2430; --muted: #6b7280; --accent: #3b5bdb; --accent-soft: #edf0fe;
+    --good: #2f9e44; --warn: #e8590c; --bad: #e03131;
+    --radius: 12px; --shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .3px; }
+  header .tag { font-size: 12px; color: var(--muted); }
+  header .spacer { flex: 1; }
+  .tabs { display: flex; gap: 8px; }
+  .tab { padding: 7px 14px; border-radius: 9px; cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--muted); }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card .hd { padding: 14px 16px; border-bottom: 1px solid var(--border); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card .bd { padding: 16px; }
+  button, .btn { font: inherit; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 8px 13px; border-radius: 9px; cursor: pointer; transition: .15s; }
+  button:hover, .btn:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #2f4ec0; color: #fff; }
+  input, textarea, select { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2); color: var(--text); margin-top: 4px; }
+  textarea { resize: vertical; min-height: 60px; }
+  label { font-weight: 600; font-size: 12.5px; color: var(--muted); display: block; margin-top: 10px; }
+  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
+  .option-row { display: flex; gap: 8px; margin-top: 6px; align-items: flex-start; }
+  .option-row input { margin-top: 0; }
+  .option-row .del { flex: 0 0 auto; width: 34px; padding: 9px 0; text-align: center; }
+  .taginput { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+  .chip b { cursor: pointer; font-weight: 700; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: .15s; background: var(--panel-2); }
+  .item:hover { border-color: var(--accent); }
+  .item h3 { margin: 0 0 4px; font-size: 14.5px; }
+  .item .meta { color: var(--muted); font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: 11px; background: #eef1f5; color: var(--muted); border-radius: 6px; padding: 1px 7px; }
+  .detail h2 { margin: 0 0 6px; }
+  .kv { margin: 12px 0; }
+  .kv .k { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .kv .v { white-space: pre-wrap; margin-top: 3px; }
+  .opts { border-left: 3px solid var(--border); padding-left: 12px; margin: 6px 0; }
+  .empty { color: var(--muted); text-align: center; padding: 26px 10px; }
+  .searchbox { width: 100%; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1f2430; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; }
+  .toast.show { opacity: 1; }
+  .small { font-size: 12px; color: var(--muted); }
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(16,24,40,.35); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 20px; }
+  .modal { background: var(--panel); border-radius: var(--radius); width: 100%; max-width: 720px; max-height: 90vh; overflow: auto; box-shadow: var(--shadow); }
+  .modal .hd { display: flex; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--border); font-weight: 700; }
+  .modal .hd .x { margin-left: auto; cursor: pointer; color: var(--muted); font-size: 20px; line-height: 1; }
+  .modal .bd { padding: 18px; }
+  .sb { display: flex; gap: 18px; }
+  .sb > div:first-child { flex: 1; }
+  .sb > div:last-child { width: 300px; }
+  @media (max-width: 880px) { .sb { flex-direction: column; } .sb > div:last-child { width: auto; } }
+  .legend { font-size: 12px; color: var(--muted); display: flex; gap: 16px; margin-bottom: 8px; }
+  .legend .c { display: inline-flex; align-items: center; gap: 5px; }
+  .legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .linklist a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  .linklist a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 Recall</h1>
+  <span class="tag">私有 · 会复利增长的决策与经验引擎</span>
+  <span class="spacer"></span>
+  <div class="tabs">
+    <div class="tab active" data-view="decisions">📚 决策</div>
+    <div class="tab" data-view="graph">🕸️ 图谱</div>
+  </div>
+  <span class="spacer"></span>
+  <button id="btnImport">导入 JSON</button>
+  <button id="btnExport">导出 JSON</button>
+  <button class="primary" id="btnNew">+ 记录决策</button>
+  <input type="file" id="fileInput" accept="application/json" class="hidden" />
+</header>
+
+<div class="wrap">
+  <!-- 决策视图 -->
+  <div id="view-decisions">
+    <div class="sb">
+      <div>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="hd">⚡ 召回 — 描述你正在面临的情况，找回相关的历史决策</div>
+          <div class="bd">
+            <textarea id="recallInput" placeholder="例如：要在两个数据库方案之间选型，团队担心迁移成本和数据一致性…（开启下方智能 embedding 后，可用英文查中文决策）"></textarea>
+            <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
+              <button class="primary" id="btnRecall">召回相关决策</button>
+              <label class="switch"><input type="checkbox" id="embToggle" /> 智能 embedding（跨语言 · 本地推理，文本不出本机）</label>
+              <span class="small" id="embStatus">TF-IDF 模式</span>
+            </div>
+            <div id="recallResults" class="list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd">📚 决策库 <span style="flex:1"></span><input id="search" class="searchbox" style="max-width:240px;" placeholder="搜索标题/内容/标签…" /></div>
+          <div class="bd"><div id="list" class="list"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="hd">📊 概览</div>
+          <div class="bd" id="stats"></div>
+        </div>
+        <div class="card">
+          <div class="hd">🏷️ 标签云</div>
+          <div class="bd">
+            <div id="cloud" class="cloud" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            <div class="divider"></div>
+            <div class="small">点击标签可过滤。决策越多、因果链越密，召回越准 —— 这就是护城河。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图谱视图 -->
+  <div id="view-graph" class="hidden">
+    <div class="card">
+      <div class="hd">🕸️ 决策因果图谱 <span style="flex:1"></span><span class="small">拖动节点可调整布局 · 点击节点看详情</span></div>
+      <div class="bd">
+        <div class="legend">
+          <span class="c"><span class="dot" style="background:#e03131"></span> 导致（A 决策 → B 问题）</span>
+          <span class="c"><span class="dot" style="background:#adb5bd"></span> 相关</span>
+          <span class="c"><span class="dot" style="background:#2f9e44"></span> 语义相关（embedding 相似，虚线）</span>
+        </div>
+        <div style="margin:8px 0 4px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <label class="switch"><input type="checkbox" id="semToggle" /> 语义边（基于 embedding 相似度，需加载本地模型，文本不出本机）</label>
+          <span class="small" id="semStatus"></span>
+        </div>
+        <svg id="graphSvg"></svg>
+        <div class="empty hidden" id="graphEmpty">还没有可成图的关系。编辑决策时填写「导致的问题」或「相关决策」，或开启上方「语义边」按语义自动连边。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 详情/编辑弹窗 -->
+<div id="modal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="hd"><span id="modalTitle">记录决策</span><span class="x" id="modalClose">×</span></div>
+    <div class="bd">
+      <div class="field"><label>标题 *</label><input id="f_title" placeholder="一句话概括这个决定" /></div>
+      <div class="row">
+        <div class="field"><label>所属项目 / 仓库</label><input id="f_project" placeholder="例如：decision-ledger" /></div>
+        <div class="field"><label>日期</label><input id="f_date" type="date" /></div>
+      </div>
+      <div class="field"><label>背景 / 问题</label><textarea id="f_context" placeholder="当时面临什么、为什么必须做决定"></textarea></div>
+      <div class="field"><label>候选方案（每行一个，勾选最终采用的）</label>
+        <div id="optsBox"></div><button id="btnAddOpt" style="margin-top:6px;">+ 添加方案</button>
+      </div>
+      <div class="field"><label>选择理由</label><textarea id="f_rationale" placeholder="为什么选了它"></textarea></div>
+      <div class="field"><label>后果 / 复盘（后来发生了什么、踩了什么坑）</label><textarea id="f_consequences" placeholder="结果如何、如果重来会怎样"></textarea></div>
+      <div class="row">
+        <div class="field"><label>导致的问题（其它决策 ID，逗号分隔）</label><input id="f_causes" placeholder="例如在关联列表里选，或填 id" list="decisionList" /><datalist id="decisionList"></datalist></div>
+        <div class="field"><label>相关决策（其它决策 ID，逗号分隔）</label><input id="f_related" placeholder="填其它决策 id" list="decisionList" /></div>
+      </div>
+      <div id="linkPreview" class="small" style="margin-top:6px;"></div>
+      <div class="field"><label>标签（回车添加）</label><input id="f_tags" placeholder="选型, 数据库, 迁移…" /><div id="tagBox" class="taginput"></div></div>
+      <div class="field"><label>相关链接（PR / 文档 / 笔记，逗号分隔）</label><input id="f_links" placeholder="https://github.com/.../pull/123" /></div>
+      <div class="divider"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="btnDelete" class="hidden" style="color:var(--bad); border-color:var(--bad);">删除</button>
+        <button id="btnCancel">取消</button>
+        <button class="primary" id="btnSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="demo-data.js"></script>
+<script src="recall-core.js"></script>
+<script src="embed.js"></script>
+<script src="graph.js"></script>
+<script>
+/* ============== 存储层（local-first 护城河） ============== */
+const KEY = 'recall.decisions.v1';
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function save(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
+let decisions = load();
+let editingId = null;
+let formTags = [];
+
+/* ============== 工具 ============== */
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1800); }
+function fmt(d) { return d ? new Date(d).toLocaleDateString('zh-CN') : ''; }
+function esc(s) { return (s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+function titleOf(id) { const d = decisions.find(x => x.id === id); return d ? d.title : id; }
+
+/* ============== 渲染 ============== */
+function renderList(filter = '') {
+  const box = document.getElementById('list');
+  let arr = decisions.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (filter) { const q = filter.toLowerCase(); arr = arr.filter(d => RecallCore.docText(d).toLowerCase().includes(q)); }
+  if (!arr.length) { box.innerHTML = '<div class="empty">还没有决策。点右上角「+ 记录决策」开始，或用 CLI 从 git 历史批量导入。</div>'; return; }
+  box.innerHTML = arr.map(d => `
+    <div class="item" data-id="${d.id}">
+      <h3>${esc(d.title)}</h3>
+      <div class="meta">
+        <span>${esc(d.project || '未分类')}</span><span>${fmt(d.date)}</span>
+        ${(d.tags || []).slice(0, 4).map(t => `<span class="pill">${esc(t)}</span>`).join('')}
+        ${(d.causes || []).length ? `<span class="pill" style="background:#fde8e8;color:var(--bad)">导致 ${d.causes.length}</span>` : ''}
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('.item').forEach(el => el.onclick = () => openModal(el.dataset.id));
+}
+function renderStats() {
+  const tags = {};
+  decisions.forEach(d => (d.tags || []).forEach(t => tags[t] = (tags[t] || 0) + 1));
+  const topTags = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  document.getElementById('stats').innerHTML = `
+    <div class="stat" style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border)"><span>决策总数</span><b>${decisions.length}</b></div>
+    <div class="stat" style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border)"><span>项目数</span><b>${new Set(decisions.map(d => d.project)).size}</b></div>
+    <div class="stat" style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border)"><span>因果边</span><b>${decisions.reduce((n, d) => n + (d.causes || []).length + (d.related || []).length, 0)}</b></div>
+    <div class="stat" style="display:flex;justify-content:space-between;padding:7px 0;"><span>标签数</span><b>${Object.keys(tags).length}</b></div>`;
+  const cloud = document.getElementById('cloud');
+  cloud.innerHTML = topTags.length ? topTags.map(([t, c]) => `<span class="chip t" data-t="${esc(t)}" style="cursor:pointer">${esc(t)} <b style="opacity:.6">${c}</b></span>`).join('') : '<span class="small">暂无标签</span>';
+  cloud.querySelectorAll('.t').forEach(el => el.onclick = () => { document.getElementById('search').value = el.dataset.t; renderList(el.dataset.t); });
+  // datalist for relation inputs
+  document.getElementById('decisionList').innerHTML = decisions.map(d => `<option value="${esc(d.id)}">${esc(d.title)}</option>`).join('');
+}
+function renderRecall(results) {
+  const box = document.getElementById('recallResults');
+  if (!results.length) { box.innerHTML = '<div class="empty">没有匹配到相关决策。多记几条、加上标签后召回会更准；或开启智能 embedding 做跨语言召回。</div>'; return; }
+  box.innerHTML = results.map(r => `
+    <div class="item" data-id="${r.d.id}">
+      <h3>${esc(r.d.title)}</h3>
+      <div class="meta">
+        <span>相似度 ${(r.score * 100).toFixed(0)}%</span>
+        ${r.tagJ ? `<span>· 标签 ${(r.tagJ * 100).toFixed(0)}%</span>` : ''}
+        <span>${esc(r.d.project || '')}</span>
+      </div>
+      <div class="small" style="margin-top:4px;">${esc((r.d.rationale || '').slice(0, 120))}</div>
+    </div>`).join('');
+  box.querySelectorAll('.item').forEach(el => el.onclick = () => openModal(el.dataset.id));
+}
+let graphState = { showSemantic: false, semEdges: [] };
+async function renderGraph() {
+  const hasRel = decisions.some(d => (d.causes || []).length || (d.related || []).length);
+  const hasSem = graphState.showSemantic && graphState.semEdges.length;
+  document.getElementById('graphEmpty').classList.toggle('hidden', hasRel || hasSem);
+  RecallGraph.render(document.getElementById('graphSvg'), decisions, id => openModal(id),
+    { semEdges: (graphState.showSemantic ? graphState.semEdges : []) });
+}
+
+/* ============== 弹窗 / 表单 ============== */
+function openModal(id = null) {
+  editingId = id;
+  const d = id ? decisions.find(x => x.id === id) : null;
+  document.getElementById('modalTitle').textContent = id ? '查看 / 编辑决策' : '记录决策';
+  document.getElementById('f_title').value = d?.title || '';
+  document.getElementById('f_project').value = d?.project || '';
+  document.getElementById('f_date').value = d?.date || new Date().toISOString().slice(0, 10);
+  document.getElementById('f_context').value = d?.context || '';
+  document.getElementById('f_rationale').value = d?.rationale || '';
+  document.getElementById('f_consequences').value = d?.consequences || '';
+  document.getElementById('f_links').value = (d?.links || []).join(', ');
+  document.getElementById('f_causes').value = (d?.causes || []).join(', ');
+  document.getElementById('f_related').value = (d?.related || []).join(', ');
+  formTags = (d?.tags || []).slice();
+  renderTags(); renderOpts(d?.options || [{ text: '', chosen: true }]);
+  renderLinkPreview();
+  document.getElementById('btnDelete').classList.toggle('hidden', !id);
+  document.getElementById('modal').classList.remove('hidden');
+  renderLinkPreview();
+}
+function closeModal() { document.getElementById('modal').classList.add('hidden'); editingId = null; }
+
+function renderOpts(opts) {
+  const box = document.getElementById('optsBox');
+  box.innerHTML = opts.map((o, i) => `
+    <div class="option-row" data-i="${i}">
+      <input type="checkbox" ${o.chosen ? 'checked' : ''} class="och" style="width:auto;margin-top:11px;" title="采用此方案" />
+      <input class="otext" value="${esc(o.text)}" placeholder="方案描述" />
+      <button class="del" data-i="${i}">×</button>
+    </div>`).join('');
+  box.querySelectorAll('.del').forEach(b => b.onclick = () => { const i = +b.dataset.i; opts.splice(i, 1); renderOpts(opts); });
+  box._opts = opts;
+}
+document.getElementById('btnAddOpt').onclick = () => { const opts = document.getElementById('optsBox')._opts || []; opts.push({ text: '', chosen: false }); renderOpts(opts); };
+
+function renderTags() {
+  const box = document.getElementById('tagBox');
+  box.innerHTML = formTags.map((t, i) => `<span class="chip">${esc(t)} <b data-i="${i}">×</b></span>`).join('');
+  box.querySelectorAll('b').forEach(b => b.onclick = () => { formTags.splice(+b.dataset.i, 1); renderTags(); });
+}
+document.getElementById('f_tags').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const v = e.target.value.trim().replace(/,$/, ''); if (v && !formTags.includes(v)) { formTags.push(v); renderTags(); } e.target.value = ''; }
+});
+
+function parseIds(str) {
+  return str.split(',').map(s => s.trim()).filter(Boolean)
+    .map(s => { const m = s.match(/\(([^)]+)\)$/); return m ? m[1] : s; })
+    .filter(id => decisions.some(d => d.id === id));
+}
+function renderLinkPreview() {
+  const c = parseIds(document.getElementById('f_causes').value);
+  const r = parseIds(document.getElementById('f_related').value);
+  let html = '';
+  if (c.length) html += '导致：' + c.map(id => `<a data-id="${id}">${esc(titleOf(id))}</a>`).join('、') + '　';
+  if (r.length) html += '相关：' + r.map(id => `<a data-id="${id}">${esc(titleOf(id))}</a>`).join('、');
+  const box = document.getElementById('linkPreview');
+  box.innerHTML = html;
+  box.querySelectorAll('a').forEach(a => a.onclick = () => openModal(a.dataset.id));
+}
+
+function saveDecision() {
+  const title = document.getElementById('f_title').value.trim();
+  if (!title) { toast('请填写标题'); return; }
+  const optsBox = document.getElementById('optsBox');
+  const opts = (optsBox._opts || []).map((o, i) => ({ text: optsBox.querySelectorAll('.otext')[i].value.trim(), chosen: optsBox.querySelectorAll('.och')[i].checked })).filter(o => o.text);
+  const links = document.getElementById('f_links').value.split(',').map(s => s.trim()).filter(Boolean);
+  const rec = {
+    id: editingId || ('d' + Date.now() + Math.random().toString(36).slice(2, 6)),
+    title, project: document.getElementById('f_project').value.trim(), date: document.getElementById('f_date').value,
+    context: document.getElementById('f_context').value.trim(), options: opts,
+    rationale: document.getElementById('f_rationale').value.trim(), consequences: document.getElementById('f_consequences').value.trim(),
+    causes: parseIds(document.getElementById('f_causes').value), related: parseIds(document.getElementById('f_related').value),
+    tags: formTags.slice(), links
+  };
+  if (editingId) { const i = decisions.findIndex(x => x.id === editingId); decisions[i] = rec; } else decisions.push(rec);
+  save(decisions); closeModal(); refresh(); toast('已保存');
+}
+function deleteDecision() { if (!editingId) return; decisions = decisions.filter(x => x.id !== editingId); save(decisions); closeModal(); refresh(); toast('已删除'); }
+
+/* ============== 导入导出 ============== */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(decisions, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'recall-decisions-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); toast('已导出 ' + decisions.length + ' 条');
+}
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = () => { try {
+    const arr = JSON.parse(reader.result); if (!Array.isArray(arr)) throw 0;
+    const have = new Set(decisions.map(d => d.id)); let added = 0;
+    arr.forEach(d => { if (d && d.title && !have.has(d.id)) { decisions.push(d); have.add(d.id); added++; } });
+    save(decisions); refresh(); toast('导入完成，新增 ' + added + ' 条');
+  } catch { toast('JSON 解析失败'); } };
+  reader.readAsText(file);
+}
+
+/* ============== embedding 开关 ============== */
+const embStatus = document.getElementById('embStatus');
+document.getElementById('embToggle').addEventListener('change', async e => {
+  RecallEmbedding.setEnabled(e.target.checked);
+  if (e.target.checked) {
+    embStatus.textContent = '模型加载中…（多语言，约 80MB，本地推理）';
+    const ex = await RecallEmbedding.ensure();
+    embStatus.textContent = ex ? '已启用 · 跨语言 embedding（文本不出本机）' : '模型不可用，已回退 TF-IDF';
+  } else embStatus.textContent = 'TF-IDF 模式';
+});
+
+/* ============== 召回（异步） ============== */
+document.getElementById('btnRecall').onclick = async () => {
+  const q = document.getElementById('recallInput').value.trim();
+  if (!q) { toast('先描述你面临的情况'); return; }
+  document.getElementById('btnRecall').textContent = '召回中…';
+  try {
+    const results = await RecallEmbedding.recallAsync(q, decisions);
+    renderRecall(results);
+  } finally { document.getElementById('btnRecall').textContent = '召回相关决策'; }
+};
+
+/* ============== 标签 / Tab ============== */
+function refresh() { renderList(document.getElementById('search').value); renderStats(); }
+document.getElementById('btnNew').onclick = () => openModal();
+document.getElementById('modalClose').onclick = closeModal;
+document.getElementById('btnCancel').onclick = closeModal;
+document.getElementById('btnSave').onclick = saveDecision;
+document.getElementById('btnDelete').onclick = deleteDecision;
+document.getElementById('btnExport').onclick = exportJSON;
+document.getElementById('btnImport').onclick = () => document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange = e => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ''; };
+document.getElementById('search').oninput = e => renderList(e.target.value);
+document.getElementById('f_causes').oninput = renderLinkPreview;
+document.getElementById('f_related').oninput = renderLinkPreview;
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); t.classList.add('active');
+  const v = t.dataset.view;
+  document.getElementById('view-decisions').classList.toggle('hidden', v !== 'decisions');
+  document.getElementById('view-graph').classList.toggle('hidden', v !== 'graph');
+  if (v === 'graph') renderGraph();
+});
+
+/* ============== 图谱语义边（embedding 相似度） ============== */
+const semStatus = document.getElementById('semStatus');
+document.getElementById('semToggle').addEventListener('change', async e => {
+  graphState.showSemantic = e.target.checked;
+  if (e.target.checked) {
+    semStatus.textContent = '加载多语言模型并计算语义相似度…（首次约 80MB，本地推理）';
+    const ex = await RecallEmbedding.ensure();
+    if (!ex) {
+      semStatus.textContent = 'embedding 模型不可用（离线 / CDN 不可达），已回退，无法生成语义边。';
+      graphState.showSemantic = false; e.target.checked = false; renderGraph(); return;
+    }
+    const vectors = [], ids = [];
+    for (const d of decisions) { const v = await RecallEmbedding.embed(RecallCore.docText(d)); if (v) { vectors.push(v); ids.push(d.id); } }
+    graphState.semEdges = RecallCore.buildSemanticEdges(vectors, ids, { threshold: 0.45, maxPerNode: 4 });
+    semStatus.textContent = `已生成 ${graphState.semEdges.length} 条语义边（相似度 ≥ 0.45）`;
+  } else {
+    semStatus.textContent = '';
+  }
+  renderGraph();
+});
+
+refresh();
+</script>
+</body>
+</html>

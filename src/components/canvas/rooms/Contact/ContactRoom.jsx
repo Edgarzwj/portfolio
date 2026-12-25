@@ -91,6 +91,20 @@ const PHASE = {
     DONE: 'done'               // Bottle floating away
 };
 
+// 联系方式：每一项对应一个可点击的木桶。新增平台时在这里加一行即可（没有地址的不要放进来）。
+const SOCIAL_LINKS = [
+    { label: 'GITHUB', url: 'https://github.com/Edgarzwj' },
+    { label: 'EMAIL', url: 'mailto:15756568469@163.com' },
+    { label: 'QQ', url: 'https://wpa.qq.com/msgrd?v=3&uin=1406675351' },
+    { label: 'DOUYIN', url: 'https://www.douyin.com/search/Edgarzmore' },
+];
+
+const openContactLink = (url) => {
+    // mailto: in a new tab leaves a blank page behind, so hand it to the mail app directly
+    if (url.startsWith('mailto:')) window.location.href = url;
+    else window.open(url, '_blank', 'noopener,noreferrer');
+};
+
 const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const { camera } = useThree();
     const { isTeleporting } = useScene();
@@ -397,79 +411,24 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 ))}
             </group>
 
-            {/* 🛢️ SOCIAL BARRELS (Floating in water) — 联系方式 */}
-            {/* GITHUB */}
-            <SocialBarrel
-                position={isMobile ? [-2.5, -0.3, -7] : [-5, -0.3, -8]}
-                rotation={[0, 0.3, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="GITHUB"
-                color="#1f6feb"
-                onClick={() => window.open('https://github.com/Edgarzwj', '_blank')}
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* EMAIL */}
-            <SocialBarrel
-                position={isMobile ? [-1.5, 0.5, -9] : [-3, 0.5, -10]}
-                rotation={[0, 0.2, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="EMAIL"
-                color="#1f6feb"
-                onClick={() => window.open('mailto:15756568469@163.com', '_blank')}
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* QQ */}
-            <SocialBarrel
-                position={isMobile ? [-0.5, -0.3, -7] : [-1, -0.3, -8]}
-                rotation={[0, 0.1, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="QQ"
-                color="#1f6feb"
-                onClick={() => window.open('https://wpa.qq.com/msgrd?v=3&uin=1406675351', '_blank')}
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* LINKEDIN (placeholder — 后期补充地址后再上色) */}
-            <SocialBarrel
-                position={isMobile ? [0.5, 0.5, -9] : [1, 0.5, -10]}
-                rotation={[0, -0.1, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="LINKEDIN"
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* LINE (placeholder — 后期补充地址后再上色) */}
-            <SocialBarrel
-                position={isMobile ? [1.5, -0.3, -7] : [3, -0.3, -8]}
-                rotation={[0, -0.2, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="LINE"
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* INSTAGRAM (placeholder — 后期补充地址后再上色) */}
-            <SocialBarrel
-                position={isMobile ? [2.5, 0.5, -9] : [5, 0.5, -10]}
-                rotation={[0, -0.3, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="INSTAGRAM"
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* DOUYIN (active — 抖音账号 @Edgarzmore) */}
-            <SocialBarrel
-                position={isMobile ? [3.5, -0.3, -7] : [7, -0.3, -8]}
-                rotation={[0, -0.25, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="DOUYIN"
-                color="#1f6feb"
-                onClick={() => window.open('https://www.douyin.com/search/Edgarzmore', '_blank')}
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-
+            {/* 🛢️ SOCIAL BARRELS (Floating in water) — 联系方式，数据见 SOCIAL_LINKS */}
+            {SOCIAL_LINKS.map(({ label, url }, i) => {
+                const slot = i - (SOCIAL_LINKS.length - 1) / 2; // centred around 0
+                const raised = i % 2 === 1;
+                return (
+                    <SocialBarrel
+                        key={label}
+                        position={[slot * (isMobile ? 1 : 2.4), raised ? 0.5 : -0.3, (isMobile ? -7 : -8) - (raised ? 2 : 0)]}
+                        rotation={[0, -slot * 0.1, 0]}
+                        texturePath="/textures/contact/beczka.webp"
+                        label={label}
+                        color="#1f6feb"
+                        onClick={() => openContactLink(url)}
+                        paintOnBeforeCompile={onBeforeCompile}
+                        paintUniforms={uniformsData}
+                    />
+                );
+            })}
 
             {/* 🏖️ DOCK / MOLO */}
             <mesh
@@ -522,7 +481,8 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             {/* Only show when not selecting or when diving in? 
                 Actually we want it there but enabled only after selection
             */}
-            <group visible={!showSelection}>
+            {/* Not mounted while hidden: invisible meshes still receive clicks in R3F */}
+            {!showSelection && <group>
                 <MessagePaper
                     position={[0, 0.07, 2]}
                     onSend={(data) => {
@@ -530,7 +490,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                         unlockAchievement('contact_submit');
                     }}
                 />
-            </group>
+            </group>}
 
 
         </group>

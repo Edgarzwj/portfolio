@@ -19,7 +19,7 @@ function walk(dir) {
       let txt = fs.readFileSync(full, 'utf8');
       let changed = false;
       for (const d of DIRS) {
-        const re = new RegExp('(["\'])\\/' + d + '\\/', 'g');
+        const re = new RegExp('(["\'`])\\/' + d + '\\/', 'g');
         txt = txt.replace(re, (m, q) => q + PREFIX + d + '/');
         if (txt.includes(PREFIX + d + '/')) changed = true;
       }
@@ -28,5 +28,16 @@ function walk(dir) {
   }
 }
 
+// Source backups of the textures live in public/ but no page uses them: leave them out of the published copy
+function dropBackups(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory() && entry.name === 'backups') fs.rmSync(full, { recursive: true });
+    else if (entry.isDirectory()) dropBackups(full);
+    else if (entry.name.includes('_ORIGINAL')) fs.rmSync(full);
+  }
+}
+
+dropBackups(path.join(DIST, 'textures'));
 walk(DIST);
 console.log('dist asset paths rewritten with prefix', PREFIX);

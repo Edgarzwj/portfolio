@@ -1,6 +1,6 @@
 import { useRef, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text } from '@react-three/drei';
+import CjkText from '../../common/CjkText';
 import * as THREE from 'three';
 
 // Reusable Vector3 to avoid allocations in useFrame
@@ -160,7 +160,7 @@ const StoryMilestone = ({
             </mesh>
 
             {/* Main title */}
-            <Text
+            <CjkText
                 ref={titleRef}
                 position={[0, 0.5, 0]}
                 fontSize={styles.titleSize}
@@ -171,11 +171,11 @@ const StoryMilestone = ({
                 fillOpacity={0}
             >
                 {title}
-            </Text>
+            </CjkText>
 
             {/* Subtitle */}
             {subtitle && (
-                <Text
+                <CjkText
                     ref={subtitleRef}
                     position={[0, -0.5, 0]}
                     fontSize={styles.subtitleSize}
@@ -186,7 +186,7 @@ const StoryMilestone = ({
                     fillOpacity={0}
                 >
                     {subtitle}
-                </Text>
+                </CjkText>
             )}
 
             {/* Avatar placeholder for INTRO */}

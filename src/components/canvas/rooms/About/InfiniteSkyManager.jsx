@@ -1,6 +1,7 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
-import { Text, PositionalAudio } from '@react-three/drei';
+import { PositionalAudio } from '@react-three/drei';
+import CjkText from '../../common/CjkText';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import SkyChunk, { CHUNK_LENGTH, ROOM_Z } from './SkyChunk';
@@ -128,7 +129,7 @@ const AwardButton = ({ onClick, texture, paintedTexture, width, height, position
                     uProgress={0.0}
                 />
             </mesh>
-            <Text
+            <CjkText
                 position={[0, 0, 0.05]}
                 fontSize={0.25}
                 color="#1a1a1a"
@@ -137,7 +138,7 @@ const AwardButton = ({ onClick, texture, paintedTexture, width, height, position
                 font="/fonts/CabinSketch-Bold.ttf"
             >
                 VIEW
-            </Text>
+            </CjkText>
         </group>
     );
 };
@@ -346,7 +347,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
     return (
         <group ref={groupRef} position={[0, 0, z]}>
             {/* Main title - Name (spreads left) */}
-            <Text
+            <CjkText
                 ref={titleRef}
                 position={[0, 5, 0.1]}
                 fontSize={0.8}
@@ -356,10 +357,10 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
                 font="/fonts/RubikScribble-Regular.ttf"
             >
                 EDGAR ZHANG
-            </Text>
+            </CjkText>
 
             {/* Subtitle - Brand (spreads right) */}
-            <Text
+            <CjkText
                 ref={brandRef}
                 position={[0, 4.3, 0.1]}
                 fontSize={0.45}
@@ -369,7 +370,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
                 font="/fonts/CabinSketch-Regular.ttf"
             >
                 (EDGAR)
-            </Text>
+            </CjkText>
 
             {/* Avatar on cloud - floating + spreads up-left */}
             <mesh ref={avatarRef} position={[0, baseY, 0]}>
@@ -433,11 +434,11 @@ const AWARDS_DATA = {
         layout: 'certificate_grid',
         title: 'National Honors · 国家级荣誉',
         items: [
-            { label: '美国大学生数学建模竞赛', date: '国际二等奖 · Honorable Mention', image: '', url: '#' },
-            { label: '“挑战杯”课外学术科技作品竞赛', date: '国家级三等奖', image: '', url: '#' },
-            { label: '全国高校商业精英挑战赛', date: '全国二等奖', image: '', url: '#' },
-            { label: '“中国中车杯”可再生能源科技作品竞赛', date: '全国三等奖', image: '', url: '#' },
-            { label: 'iCAN 国际创新创业大赛 · AI 应用挑战赛', date: '全国三等奖', image: '', url: '#' },
+            { label: '美国大学生数学建模竞赛', date: '国际二等奖 · Honorable Mention' },
+            { label: '“挑战杯”课外学术科技作品竞赛', date: '国家级三等奖' },
+            { label: '全国高校商业精英挑战赛', date: '全国二等奖' },
+            { label: '“中国中车杯”可再生能源科技作品竞赛', date: '全国三等奖' },
+            { label: 'iCAN 国际创新创业大赛 · AI 应用挑战赛', date: '全国三等奖' },
         ],
         platformConfig: {
             label: 'NATIONAL',
@@ -450,9 +451,9 @@ const AWARDS_DATA = {
         layout: 'certificate_grid',
         title: 'Provincial Honors · 省级荣誉',
         items: [
-            { label: '“挑战杯”黑龙江省课外学术科技作品竞赛', date: '省一等奖', image: '', url: '#' },
-            { label: '东三省数学建模竞赛', date: '省级一等奖', image: '', url: '#' },
-            { label: '中国国际大学生创新大赛（2024）', date: '黑龙江省赛区铜奖', image: '', url: '#' },
+            { label: '“挑战杯”黑龙江省课外学术科技作品竞赛', date: '省一等奖' },
+            { label: '东三省数学建模竞赛', date: '省级一等奖' },
+            { label: '中国国际大学生创新大赛（2024）', date: '黑龙江省赛区铜奖' },
         ],
         platformConfig: {
             label: 'PROVINCIAL',
@@ -465,12 +466,12 @@ const AWARDS_DATA = {
         layout: 'certificate_grid',
         title: 'Research & Innovation · 科研与双创',
         items: [
-            { label: '国家级重点大创项目', date: '核心成员', image: '', url: '#' },
-            { label: 'IFAC 会议论文', date: '参与作者 · 1 篇', image: '', url: '#' },
-            { label: '发明专利', date: '发明人 · 2 项', image: '', url: '#' },
-            { label: '软件著作权', date: '3 项', image: '', url: '#' },
-            { label: '神仙湖创新创业大赛（香港中文大学）', date: '入围决赛', image: '', url: '#' },
-            { label: '华为昇腾创新创业大赛（清华园）', date: '第十名', image: '', url: '#' },
+            { label: '国家级重点大创项目', date: '核心成员' },
+            { label: 'IFAC 会议论文', date: '参与作者 · 1 篇' },
+            { label: '发明专利', date: '发明人 · 2 项' },
+            { label: '软件著作权', date: '3 项' },
+            { label: '神仙湖创新创业大赛（香港中文大学）', date: '入围决赛' },
+            { label: '华为昇腾创新创业大赛（清华园）', date: '第十名' },
         ],
         platformConfig: {
             label: 'RESEARCH',
@@ -676,7 +677,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     onHoverChange={makeCardHoverHandler(sotdCardRevealRef, sotdCardPaintedRef, sotdHideDelayRef)}
                 />
                 {/* AWARD LABEL */}
-                <Text
+                <CjkText
                     position={[0, 0.95, 0.01]}
                     fontSize={0.45}
                     color="#1a1a1a"
@@ -685,9 +686,9 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     国家级
-                </Text>
+                </CjkText>
                 {/* AWARD COUNT */}
-                <Text
+                <CjkText
                     position={[-0.05, 0, 0.01]}
                     fontSize={0.8}
                     color="#1a1a1a"
@@ -696,7 +697,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     {awardsData.sotd.items.length}
-                </Text>
+                </CjkText>
             </group>
 
             {/* === SOTM (behind SOTY, rendered third) === */}
@@ -737,7 +738,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     onHoverChange={makeCardHoverHandler(sotmCardRevealRef, sotmCardPaintedRef, sotmHideDelayRef)}
                 />
                 {/* AWARD LABEL */}
-                <Text
+                <CjkText
                     position={[0, 0.95, 0.01]}
                     fontSize={0.45}
                     color="#1a1a1a"
@@ -746,9 +747,9 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     省级
-                </Text>
+                </CjkText>
                 {/* AWARD COUNT */}
-                <Text
+                <CjkText
                     position={[-0.05, 0, 0.01]}
                     fontSize={0.8}
                     color="#1a1a1a"
@@ -757,7 +758,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     {awardsData.sotm.items.length}
-                </Text>
+                </CjkText>
             </group>
 
             {/* === SOTY (front, center, rendered LAST = always on top) === */}
@@ -797,7 +798,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     onHoverChange={makeCardHoverHandler(sotyCardRevealRef, sotyCardPaintedRef, sotyHideDelayRef)}
                 />
                 {/* AWARD LABEL */}
-                <Text
+                <CjkText
                     position={[0, 0.95, 0.01]}
                     fontSize={0.45}
                     color="#1a1a1a"
@@ -806,9 +807,9 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     科研双创
-                </Text>
+                </CjkText>
                 {/* AWARD COUNT */}
-                <Text
+                <CjkText
                     position={[-0.05, 0, 0.01]}
                     fontSize={0.8}
                     color="#1a1a1a"
@@ -817,7 +818,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     {awardsData.other.items.length}
-                </Text>
+                </CjkText>
             </group>
         </group>
     );
@@ -836,7 +837,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
     const freelanceRef = useRef();
 
     // Load textures
-    const uoTexture = useLoader(THREE.TextureLoader, '/textures/about/uowyspa.webp');
+    const uoTexture = useLoader(THREE.TextureLoader, '/textures/about/bachelor_island.webp');
     const freelanceTexture = useLoader(THREE.TextureLoader, '/textures/about/freelancewyspa.webp');
 
     // Texture settings
@@ -941,16 +942,16 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                     />
                 </mesh>
                 {/* NAPIS NA WYSPIE (UO) - EDYTUJ TUTAJ */}
-                <Text
+                <CjkText
                     position={[0.1, -0.85, 0.1]} // POZYCJA (X, Y, Z)
-                    fontSize={0.4}           // WIELKOŚĆ
+                    fontSize={0.3}           // WIELKOŚĆ
                     color="#1a1a1a"
                     anchorX="center"
                     anchorY="middle"
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     本科 · 2021-2025
-                </Text>
+                </CjkText>
             </group>
 
             {/* === FREELANCE ISLAND (Right) === */}
@@ -964,16 +965,16 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                     />
                 </mesh>
                 {/* NAPIS NA WYSPIE (Freelance) - EDYTUJ TUTAJ */}
-                <Text
+                <CjkText
                     position={[0, -0.65, 0.1]} // POZYCJA (X, Y, Z)
-                    fontSize={0.5}           // WIELKOŚĆ
+                    fontSize={0.42}           // WIELKOŚĆ
                     color="#1a1a1a"
                     anchorX="center"
                     anchorY="middle"
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
                     独立开发 · 2025-NOW
-                </Text>
+                </CjkText>
             </group>
         </group>
     );
@@ -1313,7 +1314,7 @@ const SkillBalloon = ({ config, revealFactorRef, spreadFactorRef, timeRef }) => 
 
                 {/* Stack Name Text that fades in then out */}
                 {isPopping && textFadeRef.current > 0.01 && (
-                    <Text
+                    <CjkText
                         ref={textRef}
                         position={[0, 0, 0.1]}
                         fontSize={baseHeight * 0.4}
@@ -1327,7 +1328,7 @@ const SkillBalloon = ({ config, revealFactorRef, spreadFactorRef, timeRef }) => 
                         outlineOpacity={0}
                     >
                         {config.label}
-                    </Text>
+                    </CjkText>
                 )}
 
                 <PositionalAudio

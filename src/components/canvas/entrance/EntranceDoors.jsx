@@ -9,7 +9,6 @@ import { useAchievements } from '../../../context/AchievementsContext';
 import { isTouchDevice } from '../../../utils/deviceDetect';
 
 // Use same font as App.jsx preload (Inter) - works reliably
-const FONT_URL = 'https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff';
 
 
 
@@ -107,14 +106,14 @@ const EntranceDoors = ({
     const duckQuotes = [
         "Have you tried console.log()?",
         "Did you clear the cache?",
-        "It works on my machine! 🤷",
+        "It works on my machine!",
         "Have you turned it off and on again?",
         "Maybe it's a CSS issue?",
         "Check for missing semicolons!",
         "Did you read the error message?",
         "Have you tried Stack Overflow?",
         "Is it plugged in?",
-        "Works in production! 🚀",
+        "Works in production!",
     ];
 
     // Bug Click Handler
@@ -882,7 +881,7 @@ const EntranceDoors = ({
                         color="#1a1a1a"
                         anchorX="center"
                         anchorY="middle"
-                        font={FONT_URL}
+                        font="/fonts/CabinSketch-Bold.ttf"
                         maxWidth={1.4}
                         textAlign="center"
                         visible={isDuckSpeaking} // Toggle visibility instead of mounting/unmounting

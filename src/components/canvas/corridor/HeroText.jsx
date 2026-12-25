@@ -58,11 +58,11 @@ const HeroText = ({ position = [0, 0.3, 0] }) => {
 
     // Letter positions for EDGAR split effect (英文名 Edgar)
     const letters = useMemo(() => [
-        { char: 'E', baseX: -1.1, splitDir: -1.8, delay: 0 },
-        { char: 'D', baseX: -0.55, splitDir: -0.9, delay: 0 },
-        { char: 'G', baseX: 0.0, splitDir: 0, delay: 0 },
-        { char: 'A', baseX: 0.55, splitDir: 0.9, delay: 0 },
-        { char: 'R', baseX: 1.1, splitDir: 1.8, delay: 0 },
+        { char: 'E', color: '#f0563c', baseX: -1.1, splitDir: -1.8, delay: 0 },
+        { char: 'D', color: '#f09a12', baseX: -0.55, splitDir: -0.9, delay: 0 },
+        { char: 'G', color: '#2fa56a', baseX: 0.0, splitDir: 0, delay: 0 },
+        { char: 'A', color: '#2f86dc', baseX: 0.55, splitDir: 0.9, delay: 0 },
+        { char: 'R', color: '#9159d6', baseX: 1.1, splitDir: 1.8, delay: 0 },
     ], []);
 
     // Tagline words for split effect (language-aware)
@@ -150,8 +150,8 @@ const HeroText = ({ position = [0, 0.3, 0] }) => {
                     fontSize={0.9}
                     font={RUBIK_SCRIBBLE_URL}
                     color="#ffffff"
-                    outlineWidth={0.012}
-                    outlineColor="#1a1a1a"
+                    outlineWidth={0.016}
+                    outlineColor={letter.color}
                     anchorX="center"
                     anchorY="middle"
                     letterSpacing={0}
@@ -199,7 +199,7 @@ const SmallStar = ({ position, scale = 0.1 }) => {
             {[0, 1, 2, 3].map((i) => (
                 <mesh key={i} rotation={[0, 0, (i * Math.PI) / 4]}>
                     <planeGeometry args={[1, 0.12]} />
-                    <meshBasicMaterial color="#333" transparent opacity={0.6} side={2} />
+                    <meshBasicMaterial color="#f2705c" transparent opacity={0.85} side={2} />
                 </mesh>
             ))}
         </group>

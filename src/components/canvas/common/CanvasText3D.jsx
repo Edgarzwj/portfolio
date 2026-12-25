@@ -63,6 +63,7 @@ const CanvasText3D = forwardRef(({
         tex.anisotropy = 8;
         tex.needsUpdate = true;
         tex.userData.aspect = w / h;
+        tex.userData.heightEm = h / px;
 
         return tex;
     }, [text, fontSize, color, italic, bold]);
@@ -76,7 +77,9 @@ const CanvasText3D = forwardRef(({
     if (!texture) return null;
 
     const aspect = texture.userData.aspect;
-    const planeH = fontSize;
+    // The canvas is taller than the glyphs (padding), so scale the plane up to keep the
+    // glyphs themselves at `fontSize`, like the English <Text> variant.
+    const planeH = fontSize * texture.userData.heightEm;
     const planeW = planeH * aspect;
 
     // Mimic troika anchorX/anchorY by shifting the plane so its box edge lands

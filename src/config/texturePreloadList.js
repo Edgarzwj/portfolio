@@ -42,7 +42,6 @@ export const CORRIDOR_TEXTURES = [
     '/textures/corridor/texturadoprogow.webp',
     '/textures/corridor/texturadrewnadonozekbiurka.webp',
     '/textures/corridor/ceiling_texture.webp',
-    '/textures/corridor/avatar_sketch.webp',
     // Double doors (end of corridor)
     '/textures/corridor/doors/frame_sketch.webp',
     '/textures/corridor/doors/doorrleft.webp',
@@ -76,9 +75,9 @@ export const CORRIDOR_TEXTURES = [
     '/textures/corridor/ramkanazdjecieduza.webp',
     '/textures/corridor/ramkanazdjecieduza_painted.webp',
     '/textures/corridor/ramkanazdjeciemala.webp',
-    '/textures/corridor/drzewkowdoniczce.webp',
+    '/textures/corridor/drzewkowdoniczce_painted.webp',
     '/textures/corridor/kratkawentylacyjna.webp',
-    '/textures/corridor/kwiatekwdoniczce.webp',
+    '/textures/corridor/kwiatekwdoniczce_painted.webp',
     '/textures/corridor/kratanalampy.webp',
     '/textures/corridor/bokilampy.webp',
     '/textures/corridor/gorastolika.webp',
@@ -94,8 +93,6 @@ export const CORRIDOR_TEXTURES = [
 
 // Standard HTML Image assets (preloaded via new Image() in App.jsx)
 export const IMAGE_ASSETS = [
-    '/images/avatar-thinking.webp',
-    '/images/avatar-hero.webp',
     '/images/ink-splash.webp',
     '/images/map.webp',
     '/images/map_about_painted.webp',
@@ -108,15 +105,15 @@ export const IMAGE_ASSETS = [
 
 // Additional textures from App.jsx and avatar animations
 export const UI_TEXTURES = [
-    '/textures/corridor/avatar_anim/1.webp',
-    '/textures/corridor/avatar_anim/2.webp',
-    '/textures/corridor/avatar_anim/3.webp',
-    '/textures/corridor/avatar_anim/4.webp',
-    '/textures/corridor/avatar_anim/5.webp',
-    '/textures/corridor/avatar_anim/6.webp',
-    '/textures/corridor/avatar_anim/7.webp',
-    '/textures/corridor/avatar_anim/8.webp',
-    '/textures/corridor/avatar_anim/9.webp',
+    '/textures/corridor/avatar_color/1.webp',
+    '/textures/corridor/avatar_color/2.webp',
+    '/textures/corridor/avatar_color/3.webp',
+    '/textures/corridor/avatar_color/4.webp',
+    '/textures/corridor/avatar_color/5.webp',
+    '/textures/corridor/avatar_color/6.webp',
+    '/textures/corridor/avatar_color/7.webp',
+    '/textures/corridor/avatar_color/8.webp',
+    '/textures/corridor/avatar_color/9.webp',
 ];
 
 // ============================================
@@ -137,10 +134,20 @@ export const GALLERY_TEXTURES_BASE = [
 
 export const GALLERY_TEXTURES_VERSIONED = [
     // Project cards
-    'monetuneprzod',
-    'timberkittyprzod',
-    'youngmultiprzod',
-    'bioprzod',
+    'ppt_cover',
+    'design_cover',
+    'recall_cover',
+    'flowboard_cover',
+    'ledger_cover',
+    'deaify_cover',
+    'passage_cover',
+    'strata_cover',
+    'noveltoscript_cover',
+    'launcher_cover',
+    'reviews_cover',
+    'storyframe_cover',
+    'asr_cover',
+    'onestrike_cover',
     // Card back
     'tylkartki',
     'przyciskdotylukartki',
@@ -150,6 +157,10 @@ export const GALLERY_TEXTURES_VERSIONED = [
     'firebaselogo',
     'htmllogo',
     'jslogo',
+    'pylogo',
+    'pptlogo',
+    'skilllogo',
+    'mdlogo',
     'netlifylogo',
     'phplogo',
     'reactlogo',
@@ -196,7 +207,7 @@ export const ABOUT_TEXTURES = [
     '/textures/about/SOTDAYYOUNGMULTIORPETRON.webp',
     '/textures/about/SOTDAYYOUNGMULTIDESIGNNOMINESS.webp',
     // Journey islands
-    '/textures/about/uowyspa.webp',
+    '/textures/about/bachelor_island.webp',
     '/textures/about/freelancewyspa.webp',
     // Skill balloons - large
     '/textures/about/reactduzybalon.webp',
@@ -258,7 +269,7 @@ export const STUDIO_TEXTURES = [
     '/textures/studio/tv_bottom_painted.webp',
     '/textures/studio/tv_side.webp',
     '/textures/studio/tv_side_painted.webp',
-    // Phone (tiktok)
+    // Phone (douyin)
     '/textures/studio/phone_front.webp',
     '/textures/studio/phone_front_painted.webp',
     '/textures/studio/phone_back.webp',
@@ -266,14 +277,24 @@ export const STUDIO_TEXTURES = [
     '/textures/studio/phone_side.webp',
     '/textures/studio/phone_side_painted.webp',
     // Custom content front textures
-    '/textures/studio/monitorfront_postnafbdoublewinner.webp',
-    '/textures/studio/monitorfront_postnafbdoublewinner_painted.webp',
-    '/textures/studio/phonefront_followmeontiktok.webp',
-    '/textures/studio/phonefront_followmeontiktok_painted.webp',
-    '/textures/studio/tvfront_filmikedytowaniezdjec.webp',
-    '/textures/studio/tvfront_filmikedytowaniezdjec_painted.webp',
-    '/textures/studio/tvfront_filmikprojektdlamultiego.webp',
-    '/textures/studio/tvfront_filmikprojektdlamultiego_painted.webp',
+    '/textures/studio/screen_recall_video.webp',
+    '/textures/studio/screen_recall_video_painted.webp',
+    '/textures/studio/screen_paradise.webp',
+    '/textures/studio/screen_paradise_painted.webp',
+    '/textures/studio/screen_recall.webp',
+    '/textures/studio/screen_recall_painted.webp',
+    '/textures/studio/screen_flowboard.webp',
+    '/textures/studio/screen_flowboard_painted.webp',
+    '/textures/studio/screen_ledger.webp',
+    '/textures/studio/screen_ledger_painted.webp',
+    '/textures/studio/screen_ppt.webp',
+    '/textures/studio/screen_ppt_painted.webp',
+    '/textures/studio/screen_design.webp',
+    '/textures/studio/screen_design_painted.webp',
+    '/textures/studio/screen_post.webp',
+    '/textures/studio/screen_post_painted.webp',
+    '/textures/studio/screen_reel.webp',
+    '/textures/studio/screen_reel_painted.webp',
 ];
 
 // ============================================

@@ -36,6 +36,7 @@ const Doodles = () => {
             {/* Paper Airplane - BIGGER, above head */}
             <SketchElement
                 texture={textures.paperAirplane}
+                color="#a9d8ff"
                 position={[0.5, 0.8, 0.3]}
                 scale={0.55}
                 rotationSpeed={0.15}
@@ -46,6 +47,7 @@ const Doodles = () => {
             {/* Paper Ball - BIGGER, lower left near creative developer */}
             <SketchElement
                 texture={textures.paperBall}
+                color="#fff0b8"
                 position={[-0.9, -0.7, 0.4]}
                 scale={0.4}
                 rotationSpeed={0.4}
@@ -56,6 +58,7 @@ const Doodles = () => {
             {/* Second Paper Ball - upper left, bigger */}
             <SketchElement
                 texture={textures.paperBall}
+                color="#fff0b8"
                 position={[-1.3, 0.5, -0.2]}
                 scale={0.3}
                 rotationSpeed={-0.3}
@@ -66,6 +69,7 @@ const Doodles = () => {
             {/* Pencil - BIGGER, under creative developer */}
             <SketchElement
                 texture={textures.pencil}
+                color="#ffc94d"
                 position={[0.7, -0.8, 0.5]}
                 scale={0.5}
                 rotationSpeed={0.1}
@@ -77,6 +81,7 @@ const Doodles = () => {
             {/* Coffee Cup - bigger, upper right */}
             <SketchElement
                 texture={textures.coffeeCup}
+                color="#ff9b85"
                 position={[1.2, 0.6, -0.1]}
                 scale={0.35}
                 rotationSpeed={0.05}
@@ -119,6 +124,7 @@ const SketchElement = ({
     rotationSpeed = 0.1,
     floatSpeed = 0.5,
     floatAmount = 0.03,
+    color = '#ffffff',
     initialRotation = 0
 }) => {
     const ref = useRef();
@@ -156,7 +162,7 @@ const SketchElement = ({
             {/* Shadow layer */}
             <mesh position={[0.01, -0.01, -0.01]}>
                 <planeGeometry args={[dimensions.width, dimensions.height]} />
-                <meshBasicMaterial color="#e0e0e0"
+                <meshBasicMaterial color={color} toneMapped={false}
                     map={texture}
                     transparent={true}
                     opacity={0.15}
@@ -168,7 +174,7 @@ const SketchElement = ({
             {/* Main element */}
             <mesh>
                 <planeGeometry args={[dimensions.width, dimensions.height]} />
-                <meshBasicMaterial color="#e0e0e0"
+                <meshBasicMaterial color={color} toneMapped={false}
                     map={texture}
                     transparent={true}
                     side={THREE.DoubleSide}
@@ -201,7 +207,7 @@ const AnimatedStar = ({ position, scale = 0.1, speed = 0.5 }) => {
             {[0, 1, 2, 3].map((i) => (
                 <mesh key={i} rotation={[0, 0, (i * Math.PI) / 4]}>
                     <planeGeometry args={[1, 0.12]} />
-                    <meshBasicMaterial color="#2a2a2a" transparent opacity={0.7} side={2} />
+                    <meshBasicMaterial color="#f2a83b" transparent opacity={0.9} side={2} />
                 </mesh>
             ))}
         </group>
@@ -226,7 +232,7 @@ const Squiggle = ({ position, rotation = 0 }) => {
             {[0, 1, 2, 3, 4, 5].map((i) => (
                 <mesh key={i} position={[i * 0.07, Math.sin(i * 1.5) * 0.035, 0]}>
                     <circleGeometry args={[0.015, 8]} />
-                    <meshBasicMaterial color="#444" transparent opacity={0.5} />
+                    <meshBasicMaterial color="#f2705c" transparent opacity={0.8} />
                 </mesh>
             ))}
         </group>
@@ -250,7 +256,7 @@ const DoodleCircle = ({ position, scale = 0.08 }) => {
     return (
         <mesh ref={ref} position={position}>
             <ringGeometry args={[0.6, 1, 12]} />
-            <meshBasicMaterial color="#333" transparent opacity={0.4} side={2} />
+            <meshBasicMaterial color="#5aa6dc" transparent opacity={0.8} side={2} />
         </mesh>
     );
 };

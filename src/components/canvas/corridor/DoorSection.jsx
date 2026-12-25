@@ -9,6 +9,7 @@ import { useScene } from '../../../context/SceneContext';
 import { useAchievements } from '../../../context/AchievementsContext';
 import { useAudio } from '../../../context/AudioManager';
 import { isTouchDevice } from '../../../utils/deviceDetect';
+import { CORRIDOR, DOOR_COLORS } from '../../../config/corridorPalette';
 
 // Constants from CorridorSegment
 const WALL_X_OUTER = 3.5;
@@ -100,6 +101,8 @@ const DoorSection = ({
     const {
         currentRoom, // We need to know if the global room changed (teleportation)
         exitRequested,
+        overlayContent,
+        closeOverlay,
         clearExitRequest,
         exitRoom: contextExitRoom,
         enterRoom,
@@ -734,13 +737,15 @@ const DoorSection = ({
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && isInsideRoom && !isAnimating) {
-                exitRoom();
+                // First Escape closes an open card, the next one leaves the room
+                if (overlayContent) closeOverlay();
+                else exitRoom();
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isInsideRoom, isAnimating, exitRoom]);
+    }, [isInsideRoom, isAnimating, exitRoom, overlayContent, closeOverlay]);
 
     // Listen for exit request from UI back button
     useEffect(() => {
@@ -950,7 +955,7 @@ const DoorSection = ({
             <group ref={groupRef}>
                 {/* Wall segment with door hole */}
                 <mesh position={[wallOffsetX, 0, 0]} geometry={wallWithHoleGeometry}>
-                    <meshBasicMaterial color="#e0e0e0" map={wallTexture} roughness={1} metalness={0} side={THREE.DoubleSide} />
+                    <meshBasicMaterial color={CORRIDOR.wall} map={wallTexture} roughness={1} metalness={0} side={THREE.DoubleSide} />
                 </mesh>
 
                 {/* === ARROW DECORATION === */}
@@ -1003,7 +1008,7 @@ const DoorSection = ({
                 {/* Baseboard (Listwa) Left side of door */}
                 <mesh position={[wallOffsetX - 1.4, -CORRIDOR_HEIGHT / 2 + 0.075, 0.02]}>
                     <planeGeometry args={[doorBoardWidth, 0.15]} />
-                    <meshBasicMaterial color="#e0e0e0"
+                    <meshBasicMaterial color={CORRIDOR.trim}
                         map={doorBbTexLeft}
                         roughness={0.8}
                         side={THREE.DoubleSide}
@@ -1013,7 +1018,7 @@ const DoorSection = ({
                 {/* Baseboard (Listwa) Right side of door */}
                 <mesh position={[wallOffsetX + 1.4, -CORRIDOR_HEIGHT / 2 + 0.075, 0.02]}>
                     <planeGeometry args={[doorBoardWidth, 0.15]} />
-                    <meshBasicMaterial color="#e0e0e0"
+                    <meshBasicMaterial color={CORRIDOR.trim}
                         map={doorBbTexRight}
                         roughness={0.8}
                         side={THREE.DoubleSide}
@@ -1038,7 +1043,7 @@ const DoorSection = ({
                             rotation={[-Math.PI / 2, 0, 0]}
                         >
                             <planeGeometry args={[THRESH_W, THRESH_D]} />
-                            <meshBasicMaterial color="#e0e0e0"
+                            <meshBasicMaterial color={CORRIDOR.trim}
                                 map={threshTex}
                                 roughness={0.9}
                                 metalness={0}
@@ -1060,7 +1065,7 @@ const DoorSection = ({
                         <mesh>
                             {/* Adjusted size for the signs - assuming rectangular aspect ratio */}
                             <planeGeometry args={[1.3, 0.65]} />
-                            <meshBasicMaterial color="#e0e0e0"
+                            <meshBasicMaterial color={CORRIDOR.sign}
                                 map={signTexture}
                                 transparent={true}
                                 alphaTest={0.1}
@@ -1147,7 +1152,7 @@ const DoorSection = ({
                     {/* Moved to Z = 0.04 to sit in front of baseboards (Z=0.02), hiding the hole edges */}
                     <mesh position={[0, -0.1, 0.04]} scale={[side === 'right' ? -1 : 1, 1, 1]}>
                         <planeGeometry args={[frameWidth, frameHeight]} />
-                        <meshBasicMaterial color="#e0e0e0"
+                        <meshBasicMaterial color={CORRIDOR.wood}
                             map={frameTexture}
                             transparent={true}
                             alphaTest={0.1}
@@ -1199,7 +1204,7 @@ const DoorSection = ({
                             scale={[(side === 'right' && label !== 'THE STUDIO') ? -1 : 1, 1, 1]}
                         >
                             <planeGeometry args={[doorWidth, doorHeight]} />
-                            <revealMaterial color="#e0e0e0"
+                            <revealMaterial color={DOOR_COLORS[label]} toneMapped={false}
                                 ref={doorMaterialRef}
                                 map={doorTexture}
                                 transparent={true}
@@ -1216,7 +1221,7 @@ const DoorSection = ({
                             scale={[side === 'right' ? -1 : 1, 1, 1]}
                         >
                             <planeGeometry args={[doorWidth, doorHeight]} />
-                            <meshBasicMaterial color="#e0e0e0"
+                            <meshBasicMaterial color={CORRIDOR.wood}
                                 map={doorBackTexture}
                                 transparent={true}
                                 alphaTest={0.1}

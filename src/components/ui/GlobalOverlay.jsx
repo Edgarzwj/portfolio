@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useScene } from '../../context/SceneContext';
 import gsap from 'gsap';
 import { TextPlugin } from 'gsap/TextPlugin';
+import { AudioContext as ThreeAudioContext } from 'three';
 import '../../styles/GlobalOverlay.scss';
 
 gsap.registerPlugin(TextPlugin);
@@ -69,9 +70,21 @@ const GlobalOverlay = () => {
 };
 
 const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
-    if (!content) return null;
-
     const label = content.platformConfig?.label || 'Content';
+    // Grid and video cards sit in the middle of the screen instead of beside the monitor
+    const isGrid = content.layout === 'certificate_grid';
+    const isWide = isGrid || Boolean(content.video);
+
+    // Stop the film when its card closes, and keep the room sounds quiet while it plays
+    const videoRef = useRef(null);
+    const roomSound = useCallback((on) => {
+        const ctx = ThreeAudioContext.getContext();
+        if (on && ctx.state === 'suspended') ctx.resume();
+        if (!on && ctx.state === 'running') ctx.suspend();
+    }, []);
+    useEffect(() => {
+        if (!isOpen && videoRef.current && !videoRef.current.paused) videoRef.current.pause();
+    }, [isOpen]);
 
     // GSAP TextPlugin typing effect for description
     const descriptionRef = useRef(null);
@@ -237,7 +250,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
     });
 
     // --- KONFIGURACJA MASKI (SPOTLIGHT - CZARNA DZIURA) ---
-    const maskStyle = (content.layout === 'certificate_grid') ? {
+    const maskStyle = isWide ? {
         maskImage: 'none',
         WebkitMaskImage: 'none'
     } : isMobile ? {
@@ -317,6 +330,17 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                             width: isMobile ? '95vw' : 'clamp(300px, 90vw, 1200px)',
                             height: 'clamp(500px, 85vh, 900px)',
                             maxHeight: '85vh',
+                            left: '50%',
+                            top: '50%',
+                            right: 'auto',
+                            bottom: 'auto',
+                            transform: isOpen ? 'translate(-50%, -50%)' : 'translate(-50%, 100%)',
+                        } : content.video ? {
+                            // The picture decides the width, so the whole card always fits the screen
+                            width: 'min(92vw, 1100px, calc((100vh - 19rem) * 1.78 + 5rem))',
+                            minWidth: 'min(92vw, 340px)',
+                            maxHeight: '94vh',
+                            gap: '0.8rem',
                             left: '50%',
                             top: '50%',
                             right: 'auto',
@@ -423,7 +447,10 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     padding: isMobile ? '1rem 0.5rem 2rem 0.5rem' : '1rem 2rem 2rem 1rem',
                                     ...getStaggerStyle(200)
                                 }}>
-                                {content.items?.map((item, index) => (
+                                {content.items?.map((item, index) => {
+                                    // Only items with a real address behave like links
+                                    const itemUrl = item.url || content.url;
+                                    return (
                                     <div key={index} style={{
                                         display: 'flex',
                                         flexDirection: 'column',
@@ -433,14 +460,14 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                         border: '2px solid #1a1a1a',
                                         boxShadow: '4px 4px 0px rgba(0,0,0,0.1)',
                                         transition: 'transform 0.2s',
-                                        cursor: 'pointer',
+                                        cursor: itemUrl ? 'pointer' : 'default',
                                         borderRadius: '2px 255px 3px 255px / 255px 5px 225px 3px'
                                     }}
                                         onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
                                         onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-                                        onClick={() => window.open(item.url || content.url || '#', '_blank')}
+                                        onClick={itemUrl ? () => window.open(itemUrl, '_blank', 'noopener,noreferrer') : undefined}
                                     >
-                                        <div style={{
+                                        {item.image && <div style={{
                                             position: 'relative',
                                             width: '100%',
                                             paddingBottom: '141%', // A4 Portrait ratio
@@ -450,7 +477,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                             borderRadius: '2px 255px 3px 255px / 255px 5px 225px 3px'
                                         }}>
                                             <img
-                                                src={item.image || 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='}
+                                                src={item.image}
                                                 alt={item.label}
                                                 loading="lazy"
                                                 decoding="async"
@@ -463,7 +490,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                                     objectFit: 'fill'
                                                 }}
                                             />
-                                        </div>
+                                        </div>}
                                         <div style={{ textAlign: 'center' }}>
                                             <h4 style={{ margin: '0 0 0.4rem 0', fontSize: '1.2rem', fontWeight: 700, fontFamily: "'Rubik Scribble', cursive" }}>
                                                 {item.label}
@@ -473,7 +500,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                             </span>
                                         </div>
                                     </div>
-                                ))}
+                                    );
+                                })}
                             </div>
 
                             {/* Custom torn-paper scrollbar */}
@@ -497,6 +525,21 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                     ) : (
                         /* === LAYOUT: DEFAULT (The Studio Style) === */
                         <>
+                            {content.video && (
+                                <video
+                                    key={content.video}
+                                    ref={videoRef}
+                                    className="studio-video"
+                                    src={content.video}
+                                    poster={content.poster}
+                                    controls
+                                    playsInline
+                                    preload="none"
+                                    onPlay={() => roomSound(false)}
+                                    onPause={() => roomSound(true)}
+                                />
+                            )}
+
                             {/* Meta Info */}
                             <div style={{
                                 display: 'flex',
@@ -508,8 +551,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 paddingBottom: '1rem',
                                 ...getStaggerStyle(200)
                             }}>
-                                <strong>{content.date}</strong>
-                                {content.views && <span>{content.views} views</span>}
+                                <strong>{content.date || content.status}</strong>
+                                {content.views && content.views !== '—' && <span>{content.views} views</span>}
                             </div>
 
                             {/* Description */}
@@ -520,27 +563,31 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 color: '#333',
                                 fontSize: '0.95rem',
                                 margin: 0,
-                                minHeight: '80px', // Prevent layout jump while typing
+                                minHeight: content.video ? 0 : '80px', // Prevent layout jump while typing
                                 ...getStaggerStyle(300)
                             }}>
                                 {content.description}
                             </p>
 
-                            {/* Action Button */}
-                            <div style={{
+                            {/* Action Button (a film without a page of its own needs none) */}
+                            {(content.url || !content.video) && <div style={{
                                 marginTop: 'auto',
                                 paddingTop: '1rem',
                                 ...getStaggerStyle(400)
                             }}>
-                                <a
-                                    href={content.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="studio-action-button"
-                                >
-                                    Open Link ↗
-                                </a>
-                            </div>
+                                {content.url ? (
+                                    <a
+                                        href={content.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="studio-action-button"
+                                    >
+                                        {content.action || 'Open Link ↗'}
+                                    </a>
+                                ) : (
+                                    <span className="studio-action-button is-empty">敬请期待</span>
+                                )}
+                            </div>}
                         </>
                     )}
                 </div>

@@ -23,7 +23,7 @@ const PIN_START_POSITION = { x: 50.5, y: 97 };
 
 const NavigationUI = () => {
     const { currentRoom, isInRoom, requestExit, hasEntered, teleportTo, isTeleporting } = useScene();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     // Translate a room id into its localized label
     const roomLabel = (id) => t(`nav${id.charAt(0).toUpperCase()}${id.slice(1)}`);
     const { isMuted, toggleMute, globalVolume, setGlobalVolume } = useAudio();
@@ -387,9 +387,9 @@ const NavigationUI = () => {
 
                             {/* Permanent Map Text Labels */}
                             <div className="map-room-label about">{t('navAbout')}</div>
-                            <div className="map-room-label gallery">THE<br />{t('navGallery')}</div>
+                            <div className="map-room-label gallery">{language === 'en' && <>THE<br /></>}{t('navGallery')}</div>
                             <div className="map-room-label contact">{t('navContact')}</div>
-                            <div className="map-room-label studio">THE<br />{t('navStudio')}</div>
+                            <div className="map-room-label studio">{language === 'en' && <>THE<br /></>}{t('navStudio')}</div>
 
                             {/* Pin slot markers - 4 locations */}
                             {ROOMS.map((room) => (

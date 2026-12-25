@@ -219,6 +219,9 @@ const analyzeContentAI = (text, isSubject = false) => {
 
     const cleaned = text.trim();
 
+    // The checks below only know Latin letters. Chinese has no spaces or vowels to count, so accept it here
+    if ((cleaned.match(/[\u4e00-\u9fff]/g) || []).length >= 2) return { isSpam: false };
+
     // Single-word messages under 15 chars without a space are suspicious (but completely normal for subjects)
     if (!isSubject && cleaned.length <= 15 && !cleaned.includes(' ')) {
         // Allow common short messages like "hello", "thanks", "cool", "nice", "hi there"
@@ -444,6 +447,12 @@ const MessagePaper = ({ position = [0, 0.05, 2], onSend }) => {
                 } catch (dnsErr) {
                     console.warn('DNS validation failed, bypassing...', dnsErr);
                 }
+            }
+
+            // Without a form key nothing can be delivered: hand the message to the visitor's own mail app
+            if (!WEB3FORMS_KEY) {
+                window.location.href = `mailto:15756568469@163.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+                return;
             }
 
             const response = await fetch('https://api.web3forms.com/submit', {
@@ -683,7 +692,7 @@ const MessagePaper = ({ position = [0, 0.05, 2], onSend }) => {
                         anchorX="center"
                         anchorY="middle"
                     >
-                        Message sent! ✓
+                        Message sent!
                     </Text>
                 )}
 

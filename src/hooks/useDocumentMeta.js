@@ -28,7 +28,7 @@ const ROOM_META = {
     studio: {
         path: '/studio',
         title: '工作室 — Edgar 作品集',
-        description: '探索 Edgar 的内容工作室：开发日志、文章与短视频，呈现在沉浸式 3D 空间中。',
+        description: 'Edgar 的工作室：观看像素短片《乐园》和 Recall 演示，试用 FlowBoard 与打工人小账本，查看 PPT 与产品设计手册的案例。',
     },
     contact: {
         path: '/contact',
@@ -56,7 +56,7 @@ export function getInitialRoomFromUrl() {
 }
 
 export function useDocumentMeta() {
-    const { currentRoom, teleportTo, hasEntered } = useScene();
+    const { currentRoom, teleportTo, hasEntered, requestExit } = useScene();
     const isHandlingPopState = useRef(false);
     const lastPushedRoom = useRef(undefined); // Track what we last pushed to avoid duplicates
 
@@ -107,16 +107,16 @@ export function useDocumentMeta() {
     // Handle browser back/forward buttons
     useEffect(() => {
         const handlePopState = (event) => {
+            // Hand-edited hashes carry no state, so fall back to the URL itself
+            const targetRoom = event.state ? (event.state.room ?? null) : getInitialRoomFromUrl();
+            if (targetRoom === currentRoom) return;
+
             isHandlingPopState.current = true;
-            const targetRoom = event.state?.room ?? null;
             lastPushedRoom.current = targetRoom;
 
             if (targetRoom === null) {
-                // Going back to corridor — we don't teleport, just need to trigger exit
-                // The SceneContext requestExit will handle the animation
-                // For now, we update meta immediately
-                const meta = ROOM_META['null'];
-                document.title = meta.title;
+                // Going back to corridor — DoorSection plays the exit animation
+                requestExit();
             } else if (hasEntered) {
                 // Teleport to the target room
                 teleportTo(targetRoom);
@@ -125,5 +125,5 @@ export function useDocumentMeta() {
 
         window.addEventListener('popstate', handlePopState);
         return () => window.removeEventListener('popstate', handlePopState);
-    }, [teleportTo, hasEntered]);
+    }, [teleportTo, hasEntered, requestExit, currentRoom]);
 }

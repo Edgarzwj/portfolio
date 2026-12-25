@@ -39,13 +39,6 @@
     content="基于 React Three Fiber / Three.js / GSAP 打造的手绘风格 3D 交互作品集，展示真实开源项目。" />
   <meta name="twitter:image" content="https://edgarzwj.github.io/portfolio/og-image.webp" />
 
-  <!-- Google Fonts: Hand-drawn + Primary -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Gloria+Hallelujah&family=Inter:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet">
-
   <style>
     /* Absolute SEO text hiding - completely accessible to Googlebot, invisible to users */
     .sr-only-seo {
@@ -74,7 +67,8 @@
       <ul>
         <li><a href="/portfolio/#/">首页（长廊）</a></li>
         <li><a href="/portfolio/#/gallery">作品画廊</a></li>
-        <li><a href="/portfolio/#/about">关于我（工作室）</a></li>
+        <li><a href="/portfolio/#/about">关于我</a></li>
+        <li><a href="/portfolio/#/studio">工作室</a></li>
         <li><a href="/portfolio/#/contact">联系方式与社交</a></li>
       </ul>
     </nav>
@@ -89,8 +83,8 @@
           <p>
             欢迎来到 <strong>张万江（Edgar Zhang）</strong> 的交互式 3D 作品集。如果你在寻找一位热爱把创意落地的开发者、
             对前端工程与沉浸式 3D 视觉都有热情的工程师，那么你来对地方了。这个网站并不是一份普通简历，
-            而是一个完全从零构建、可交互的 WebGL 体验。进入作品集后，你会置身于一处手绘风格的 3D 长廊之中——
-            每一处纹理、每一帧画面、每一个可交互元素都由作者亲手打磨，用来展示现代 Web 技术与创造力碰撞的可能性。
+            而是一个可以走进去的 WebGL 体验。进入作品集后，你会置身于一处手绘风格的 3D 长廊之中——
+            走过四扇门，就能看到项目、可试用的 Demo、经历和联系方式。
           </p>
           <p>
             作为一位创意开发者，我致力于在静态网页与电影化、游戏化的浏览器体验之间架起桥梁。
@@ -131,10 +125,24 @@
         <p>在 3D 画廊房间中，你可以漫步浏览我最具代表性的开源与个人项目。</p>
 
         <section>
+          <h3>有章 · PPT 美化手册</h3>
+          <p>
+            把笔记和数据做成可编辑的 PowerPoint，先想清楚给谁看、看完要做什么。计划在 Agensi 上架，<a href="https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/ppt-beauty-handbook" target="_blank" rel="noopener noreferrer">查看公开案例</a>。
+          </p>
+        </section>
+
+        <section>
+          <h3>产品设计手册 · Product Design Gallery</h3>
+          <p>
+            比较同一操作的两版设计，记录差别，并给团队一份可重复的验收方法。计划在 Agensi 上架，<a href="https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/product-design-gallery" target="_blank" rel="noopener noreferrer">查看公开案例</a>。
+          </p>
+        </section>
+
+        <section>
           <h3>FLOWBOARD · 协作白板</h3>
           <p>
-            <strong>FLOWBOARD</strong> 是一个单文件、零依赖、类似 Miro 的实时协作白板，使用原生 JavaScript 与 Canvas 构建。
-            无需后端即可在浏览器中完成多人实时绘制与脑暴，展示了轻量化实时协作的实现思路。
+            <strong>FLOWBOARD</strong> 是一个单文件、零依赖、类似 Miro 的白板原型，使用原生 JavaScript 与 Canvas 构建。
+            打开浏览器就能画，适合头脑风暴与流程图梳理。内容保存在你自己的浏览器里。
           </p>
         </section>
 
@@ -146,9 +154,9 @@
         </section>
 
         <section>
-          <h3>打工仁账本 · LEDGER</h3>
+          <h3>打工人小账本 · LEDGER</h3>
           <p>
-            <strong>打工仁账本</strong> 是一个单文件、可离线运行的记账工具，并内置「真实时薪」工作台，
+            <strong>打工人小账本</strong> 是一个单文件、可离线运行的记账工具，并内置「真实时薪」工作台，
             帮助打工人直观看到每一笔开销对应多少工作时间。
           </p>
         </section>
@@ -170,7 +178,35 @@
         <section>
           <h3>RECALL · 决策引擎</h3>
           <p>
-            <strong>RECALL</strong> 是一个本地优先的决策与经验引擎，帮助你把过往决策与结果沉淀下来，形成可复用的判断依据。
+            <strong>RECALL</strong> 是一个本地优先的决策与经验引擎，帮助你把过往决策与结果沉淀下来，形成可复用的判断依据。已在 <a href="https://www.agensi.io/skills/recall-search-your-project-decision-log" target="_blank" rel="noopener noreferrer">Agensi</a> 上架。
+          </p>
+        </section>
+
+        <section>
+          <h3>行程报价 · Passage Atelier</h3>
+          <p>
+            把旅行需求变成逐日行程和可逐行核对的报价，<a href="https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/passage-atelier" target="_blank" rel="noopener noreferrer">查看公开案例</a>。
+          </p>
+        </section>
+
+        <section>
+          <h3>验证核对 · Strata Verify</h3>
+          <p>
+            核对两个环境里到底测的是哪个 Git 版本，把真正通过的测试和跳过的用例、过期的报告分开。<a href="https://github.com/Edgarzwj/Edgarzwj/blob/main/skills/strata-verify/SKILL.md" target="_blank" rel="noopener noreferrer">查看技能</a>。
+          </p>
+        </section>
+
+        <section>
+          <h3>一键启动器 · DeepSeek Harness Launcher</h3>
+          <p>
+            双击启动 DeepSeek Harness 的 Windows 桌面应用，社区工具，非官方出品。<a href="https://github.com/Edgarzwj/DeepSeek-Harness-Launcher" target="_blank" rel="noopener noreferrer">查看源码</a>。
+          </p>
+        </section>
+
+        <section>
+          <h3>叙镜 · Storyframe</h3>
+          <p>
+            影像创作工作台，从小说、分镜到成片都在一处完成。代表作是像素短片《乐园 · 天空放映社》，可在工作室房间观看。工具源码不公开。
           </p>
         </section>
 
