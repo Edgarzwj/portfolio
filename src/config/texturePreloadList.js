@@ -210,28 +210,22 @@ export const ABOUT_TEXTURES = [
     '/textures/about/bachelor_island.webp',
     '/textures/about/freelancewyspa.webp',
     // Skill balloons - large
-    '/textures/about/reactduzybalon.webp',
+    '/textures/about/skill_algorithm_painted.webp',
+    '/textures/about/skill_fullstack_painted.webp',
+    '/textures/about/skill_product_painted.webp',
+    '/textures/about/skill_python_painted.webp',
+    '/textures/about/skill_modeling_painted.webp',
+    '/textures/about/skill_ml_painted.webp',
+    '/textures/about/skill_design_painted.webp',
+    '/textures/about/skill_control_painted.webp',
+    '/textures/about/skill_estimation_painted.webp',
+    '/textures/about/skill_nummath_painted.webp',
+    '/textures/about/skill_cfd_painted.webp',
     '/textures/about/reactduzybalon_painted.webp',
-    '/textures/about/threejsduzybalon.webp',
-    '/textures/about/threejsduzybalon_painted.webp',
-    '/textures/about/GSAPduzybalon.webp',
-    '/textures/about/GSAPduzybalon_painted.webp',
     // Skill balloons - medium
-    '/textures/about/JSSREDNIBALON.webp',
     '/textures/about/JSSREDNIBALON_painted.webp',
-    '/textures/about/csssrednibalon.webp',
-    '/textures/about/csssrednibalon_painted.webp',
-    '/textures/about/nextjssrednibalon.webp',
-    '/textures/about/nextjssrednibalon_painted.webp',
     // Skill balloons - small
-    '/textures/about/htmlmalybalon.webp',
-    '/textures/about/htmlmalybalon_painted.webp',
-    '/textures/about/gitmalybalon.webp',
     '/textures/about/gitmalybalon_painted.webp',
-    '/textures/about/figmamalybalon.webp',
-    '/textures/about/figmamalybalon_painted.webp',
-    '/textures/about/firebasemalybalon.webp',
-    '/textures/about/firebasemalybalon_painted.webp',
     // Clouds
     '/textures/clouds/1131c3eb-dfae-423f-924b-ff39d8ccd6dc.webp',
     '/textures/clouds/254b8ec8-d6f7-4275-956f-7bab65b2ce2d.webp',
@@ -353,6 +347,9 @@ export const filterTexturesByDevice = (list, usePainted) => {
             // If it doesn't have a painted version, it's a static texture (always keep)
             return true;
         }
+
+        // Coloured from the start (no sketch version in the list): every device needs it
+        if (standardVersion && !list.includes(standardVersion) && !isCss3) return true;
 
         // It's a painted version
         return usePainted;

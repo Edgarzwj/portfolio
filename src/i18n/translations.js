@@ -25,7 +25,7 @@ export const translations = {
     aboutMotto2: 'build it with code"',
 
     // --- Hero tagline (3D) ---
-    heroTaglineZh: '< 信息与计算科学 · 算法 & AI />',
+    heroTaglineZh: '< 算法 · 全栈 · 产品 />',
   },
   zh: {
     // --- Navigation (DOM overlay) ---
@@ -46,7 +46,7 @@ export const translations = {
     aboutMotto2: '用代码把它做出来”',
 
     // --- Hero tagline (3D) ---
-    heroTaglineZh: '< 信息与计算科学 · 算法 & AI />',
+    heroTaglineZh: '< 算法 · 全栈 · 产品 />',
   },
 };
 

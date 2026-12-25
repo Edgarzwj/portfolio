@@ -386,7 +386,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
             {/* Motto - Line 1 (spreads right) */}
             <I18nText3D
                 ref={motto1Ref}
-                en={'"Building games & tools'}
+                en={'"Understand the world with math,'}
                 zh={t('aboutMotto1')}
                 position={[0, 0, 0.1]}
                 fontSize={0.32}
@@ -400,7 +400,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
             {/* Motto - Line 2 (spreads left) */}
             <I18nText3D
                 ref={motto2Ref}
-                en={'that respect the player"'}
+                en={'build it with code"'}
                 zh={t('aboutMotto2')}
                 position={[0, -0.5, 0]}
                 fontSize={0.32}
@@ -987,22 +987,27 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
 
 // Balloon configuration: size category, texture path, position offset
 // === EDYTUJ WYSOKOŚĆ TUTAJ (zmień wartość 'y' dla każdego balona) ===
+// Balloons are coloured from the start, so the labels can be read from far away
 const BALLOON_CONFIG = [
-    // Large balloons (main skills) - front and center
-    { texture: '/textures/about/reactduzybalon.webp', paintedTexture: '/textures/about/reactduzybalon_painted.webp', label: 'React', size: 'large', x: -2.5, y: 2, z: 0.3, phase: 0 },
-    { texture: '/textures/about/threejsduzybalon.webp', paintedTexture: '/textures/about/threejsduzybalon_painted.webp', label: 'Three.js', size: 'large', x: 2.5, y: 2.5, z: 0.2, phase: 1.5 },
-    { texture: '/textures/about/GSAPduzybalon.webp', paintedTexture: '/textures/about/GSAPduzybalon_painted.webp', label: 'GSAP', size: 'large', x: 0, y: 3, z: 0.5, phase: 3 },
+    // Large balloons: the three sides of the work
+    { texture: '/textures/about/skill_algorithm_painted.webp', label: '算法', size: 'large', x: -2.5, y: 2, z: 0.3, phase: 0 },
+    { texture: '/textures/about/skill_fullstack_painted.webp', label: '全栈', size: 'large', x: 0, y: 3, z: 0.5, phase: 3 },
+    { texture: '/textures/about/skill_product_painted.webp', label: '产品', size: 'large', x: 2.5, y: 2.5, z: 0.2, phase: 1.5 },
 
-    // Medium balloons - scattered around
-    { texture: '/textures/about/JSSREDNIBALON.webp', paintedTexture: '/textures/about/JSSREDNIBALON_painted.webp', label: 'JavaScript', size: 'medium', x: -4, y: 1, z: -0.3, phase: 0.8 },
-    { texture: '/textures/about/csssrednibalon.webp', paintedTexture: '/textures/about/csssrednibalon_painted.webp', label: 'CSS', size: 'medium', x: 4, y: 1.5, z: -0.2, phase: 2.2 },
-    { texture: '/textures/about/nextjssrednibalon.webp', paintedTexture: '/textures/about/nextjssrednibalon_painted.webp', label: 'Next.js', size: 'medium', x: 0, y: 0.5, z: -0.4, phase: 4 },
+    // Medium and small balloons: what each side is made of
+    { texture: '/textures/about/skill_python_painted.webp', label: 'Python', size: 'medium', x: -4, y: 1, z: -0.3, phase: 0.8 },
+    { texture: '/textures/about/JSSREDNIBALON_painted.webp', label: 'JavaScript', size: 'medium', x: 0, y: 0.5, z: -0.4, phase: 4 },
+    { texture: '/textures/about/reactduzybalon_painted.webp', label: 'React', size: 'medium', x: 4, y: 1.5, z: -0.2, phase: 2.2 },
+    { texture: '/textures/about/skill_modeling_painted.webp', label: '数学建模', size: 'small', x: -5.5, y: 2.5, z: -0.8, phase: 1.2 },
+    { texture: '/textures/about/skill_ml_painted.webp', label: '机器学习', size: 'small', x: -3, y: 4.5, z: -0.5, phase: 3.5 },
+    { texture: '/textures/about/skill_design_painted.webp', label: '产品设计', size: 'small', x: 3.5, y: 4, z: -0.6, phase: 4.5 },
+    { texture: '/textures/about/gitmalybalon_painted.webp', label: 'Git', size: 'small', x: 5.5, y: 3, z: -0.7, phase: 2.8 },
 
-    // Small balloons - background accents
-    { texture: '/textures/about/htmlmalybalon.webp', paintedTexture: '/textures/about/htmlmalybalon_painted.webp', label: 'HTML', size: 'small', x: -5.5, y: 2.5, z: -0.8, phase: 1.2 },
-    { texture: '/textures/about/gitmalybalon.webp', paintedTexture: '/textures/about/gitmalybalon_painted.webp', label: 'Git', size: 'small', x: 5.5, y: 3, z: -0.7, phase: 2.8 },
-    { texture: '/textures/about/figmamalybalon.webp', paintedTexture: '/textures/about/figmamalybalon_painted.webp', label: 'Figma', size: 'small', x: -3, y: 4.5, z: -0.5, phase: 3.5 },
-    { texture: '/textures/about/firebasemalybalon.webp', paintedTexture: '/textures/about/firebasemalybalon_painted.webp', label: 'Firebase', size: 'small', x: 3.5, y: 4, z: -0.6, phase: 4.5 },
+    // Research interests
+    { texture: '/textures/about/skill_control_painted.webp', label: '运筹与控制', size: 'medium', x: -6.2, y: 0.2, z: -0.4, phase: 5.1 },
+    { texture: '/textures/about/skill_estimation_painted.webp', label: '状态估计', size: 'medium', x: 6.2, y: 0.6, z: -0.4, phase: 1.9 },
+    { texture: '/textures/about/skill_nummath_painted.webp', label: '计算数学', size: 'medium', x: -7.2, y: 3.6, z: -0.7, phase: 2.5 },
+    { texture: '/textures/about/skill_cfd_painted.webp', label: '计算流体力学', size: 'medium', x: 7.2, y: 4, z: -0.7, phase: 0.4 },
 ];
 
 // Size multipliers for balloon categories
@@ -1017,10 +1022,8 @@ const SkillBalloon = ({ config, revealFactorRef, spreadFactorRef, timeRef }) => 
     const { viewport } = useThree();
     const isTouch = isTouchDevice();
     const texture = useLoader(THREE.TextureLoader, config.texture);
-    const paintedTextureUrl = isTouch ? config.texture : config.paintedTexture;
-    const paintedTexture = useLoader(THREE.TextureLoader, paintedTextureUrl);
+    const paintedTexture = texture;
     texture.colorSpace = THREE.SRGBColorSpace;
-    paintedTexture.colorSpace = THREE.SRGBColorSpace;
 
     const [isPopping, setIsPopping] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -1056,8 +1059,8 @@ const SkillBalloon = ({ config, revealFactorRef, spreadFactorRef, timeRef }) => 
         'default_small_medium': 631 / 1482 // Common ratio for others
     };
     
-    const filename = config.texture.split('/').pop();
-    const aspect = legacyAspects[filename] || legacyAspects['default_small_medium'];
+    const filename = config.texture.split('/').pop().replace('_painted', '');
+    const aspect = legacyAspects[filename] || (filename.startsWith('skill_') && legacyAspects['reactduzybalon.webp']) || legacyAspects['default_small_medium'];
     const baseHeight = SIZE_MULTIPLIERS[config.size];
 
     const outerGroupRef = useRef();

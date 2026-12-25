@@ -70,13 +70,12 @@ const HeroText = ({ position = [0, 0.3, 0] }) => {
     const taglineWords = useMemo(() => {
         if (language === 'zh') {
             // Single centered line in Chinese (no per-letter split needed)
-            return [{ text: '< 独立游戏 & 全栈开发 />', baseX: 0, splitDir: 0, delay: 0 }];
+            return [{ text: '< 算法 · 全栈 · 产品 />', baseX: 0, splitDir: 0, delay: 0 }];
         }
         return [
-            { text: '<', baseX: -0.85, splitDir: -1.5, delay: 0 },
-            { text: 'creative', baseX: -0.4, splitDir: -0.8, delay: 0 },
-            { text: 'developer', baseX: 0.4, splitDir: 0.8, delay: 0 },
-            { text: '/>', baseX: 0.85, splitDir: 1.5, delay: 0 },
+            { text: '< algorithms ·', baseX: -1.0, splitDir: -1.5, delay: 0 },
+            { text: 'full-stack', baseX: 0.05, splitDir: 0.4, delay: 0 },
+            { text: '· product />', baseX: 0.94, splitDir: 1.5, delay: 0 },
         ];
     }, [language]);
 

@@ -13,12 +13,12 @@ const ROOM_META = {
     null: {
         path: '/',
         title: 'Edgar（张万江）| 3D 交互式作品集',
-        description: 'Edgar（张万江）的交互式 3D 开发者作品集：独立游戏开发、全栈工程与开源工具，基于 React Three Fiber / Three.js / GSAP 打造的手绘风格画廊。',
+        description: 'Edgar（张万江）的交互式 3D 作品集：算法、全栈与产品一体，从想清楚问题到做出能用的东西。',
     },
     about: {
         path: '/about',
         title: '关于我 — Edgar 作品集',
-        description: '认识 Edgar（张万江）：独立游戏 & 全栈开发者，专注算法、机器学习与交互式 Web 体验。',
+        description: '认识 Edgar（张万江）：集算法、全栈与产品于一身，看获奖经历、科研成果与技能。',
     },
     gallery: {
         path: '/gallery',
