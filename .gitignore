@@ -27,6 +27,9 @@ _verify_index.html
 .cloud_dir.txt
 *.local
 
+# Local agent plugin packages
+/.agents/local/one-aicoder/
+
 # dotenv environment variables file
 .env
 .env.*
