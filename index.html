@@ -3,15 +3,17 @@
 
 <head>
   <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
+  <link rel="preload" as="image" href="/portfolio/textures/paper-texture.webp" type="image/webp" fetchpriority="high" crossorigin="anonymous">
   <link rel="icon" type="image/png" href="/portfolio/favico.png" />
-  <link rel="apple-touch-icon" href="/portfolio/favico.png" />
+  <link rel="apple-touch-icon" href="/portfolio/favico.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fafafa" />
 
   <!-- SEO Meta Tags -->
-  <title>张万江 Edgar Zhang | 作品集</title>
+  <title>张万江 Edgar Zhang | 3D 交互式作品集</title>
   <meta name="description"
-    content="张万江（Edgar）的作品集。试用 Recall 决策召回和打工人小账本，查看产品案例，或走进 3D 展馆。" />
+    content="张万江（Edgar）的交互式 3D 作品集：算法、全栈与产品一体，展示可试用的 Demo、开源项目和产品案例。" />
   <meta name="author" content="张万江 Edgar Zhang" />
   <meta name="keywords"
     content="张万江, Edgar Zhang, Edgarzwj, 3D 作品集, WebGL, Three.js, React Three Fiber, 算法, 全栈, 产品, 交互式网页, 开源项目" />
@@ -20,9 +22,9 @@
 
   <!-- Open Graph (Facebook, LinkedIn, Discord) -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="张万江 Edgar Zhang | 作品集" />
+  <meta property="og:title" content="张万江 Edgar Zhang | 3D 交互式作品集" />
   <meta property="og:description"
-    content="试用 Recall 决策召回和打工人小账本，查看产品案例，或走进 3D 展馆。" />
+    content="算法、全栈与产品一体。走进手绘风格的 3D 长廊，试用 Demo，看开源项目和产品案例。" />
   <meta property="og:url" content="https://edgarzwj.github.io/portfolio/" />
   <meta property="og:site_name" content="张万江 Edgar Zhang 作品集" />
   <meta property="og:image" content="https://edgarzwj.github.io/portfolio/og-image.webp" />
@@ -32,9 +34,9 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="张万江 Edgar Zhang | 作品集" />
+  <meta name="twitter:title" content="张万江 Edgar Zhang | 3D 交互式作品集" />
   <meta name="twitter:description"
-    content="试用 Recall 决策召回和打工人小账本，查看产品案例，或走进 3D 展馆。" />
+    content="算法、全栈与产品一体。走进手绘风格的 3D 长廊，试用 Demo，看开源项目和产品案例。" />
   <meta name="twitter:image" content="https://edgarzwj.github.io/portfolio/og-image.webp" />
 
   <style>
@@ -51,68 +53,13 @@
       border: 0 !important;
     }
   </style>
-  <script type="module" crossorigin src="/portfolio/assets/index-CIhAUGI5.js"></script>
-  <link rel="stylesheet" crossorigin href="/portfolio/assets/index-VVHl-wyj.css">
+  <script type="module" crossorigin src="/portfolio/assets/index-Cy7MvUe3.js"></script>
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/index-DgRc_85W.css">
 </head>
 
 <body>
-  <div class="portfolio-front" id="portfolio-front">
-    <header class="front-header">
-      <a class="front-brand" href="./">Edgar Zhang</a>
-      <nav class="front-nav" aria-label="作品集导航">
-        <a href="https://github.com/Edgarzwj">GitHub</a>
-        <a class="front-nav-exhibit" href="?view=3d">进入 3D 展馆 <span aria-hidden="true">↗</span></a>
-      </nav>
-    </header>
-
-    <main class="front-main">
-      <section class="front-intro" aria-labelledby="front-name">
-        <h1 id="front-name">张万江</h1>
-        <p>算法 <span aria-hidden="true">·</span> 全栈 <span aria-hidden="true">·</span> 产品</p>
-        <p id="exhibit-error" role="status" hidden>3D 展馆暂未加载完成，可以继续查看下方作品。</p>
-      </section>
-
-      <article class="front-feature" aria-labelledby="front-feature-title">
-        <div class="front-feature-copy">
-          <p class="front-kicker">代表作</p>
-          <h2 id="front-feature-title">Recall <span>决策召回</span></h2>
-          <p>当初为什么这么定？从本地决策记录里找回原来的理由和后来的结果。</p>
-          <div class="front-actions">
-            <a class="front-primary" href="./demos/recall/">试用 Recall <span aria-hidden="true">↗</span></a>
-            <a class="front-source" href="https://github.com/Edgarzwj/recall">查看源码</a>
-          </div>
-        </div>
-        <figure class="front-preview">
-          <img src="/portfolio/assets/recall_screen-CPT0rV9A.webp" width="1280" height="860"
-            alt="Recall 在线试用界面，显示可搜索的示例决策记录">
-        </figure>
-      </article>
-
-      <section class="front-collection" aria-labelledby="front-collection-title">
-        <h2 id="front-collection-title">作品树</h2>
-        <div class="front-work-list">
-          <a class="front-work" href="./demos/ledger/">
-            <h3>打工人小账本</h3>
-            <p>把每笔支出换算成真实工作时间。</p>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="front-work" href="https://github.com/Edgarzwj/Edgarzwj/tree/main/showcase/ppt-beauty-handbook">
-            <h3>有章 · PPT 美化手册</h3>
-            <p>同一份经营周报，怎样排给两位读者做不同的决定。</p>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div class="portfolio-exhibit-controls" id="portfolio-exhibit-controls" hidden>
-    <a class="front-return" href="./">← 返回作品首页</a>
-    <p class="front-opening" id="exhibit-opening" role="status">正在打开 3D 展馆…</p>
-  </div>
-
   <!-- SEO Fallback for WebGL SPAs (2026 Crawl Optimization) -->
-  <div id="seo-content" class="sr-only-seo" inert>
+  <div id="seo-content" class="sr-only-seo">
     <header>
       <h1>张万江 Edgar Zhang | 算法 · 全栈 · 产品</h1>
       <p>基于 React Three Fiber、Three.js 与 GSAP 打造的手绘风格 3D 交互作品集，展示真实开源项目与工程实践。</p>
