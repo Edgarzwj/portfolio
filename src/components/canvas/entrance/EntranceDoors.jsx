@@ -21,6 +21,9 @@ import EntrancePaintMesh from './EntrancePaintMesh';
  */
 const EntranceDoors = ({
     position = [0, 0, 22],
+    onPrepare,
+    onRequest,
+    corridorReady,
     onComplete,
     corridorHeight = 8, // Taller wall
     corridorWidth = 15 // Wider wall
@@ -256,11 +259,16 @@ const EntranceDoors = ({
         // Reset cursor immediately on transition start
         document.body.style.cursor = "auto";
 
-        setIsOpen(true);
         setIsAnimating(true);
         playBackgroundMusic();
         unlockAchievement('corridor_enter');
+        onRequest();
+    };
 
+    // Keep the entrance visible and usable while the corridor is loading.
+    useEffect(() => {
+        if (!isAnimating || !corridorReady) return;
+        setIsOpen(true);
         const tl = gsap.timeline({
             onComplete: () => {
                 onComplete?.();
@@ -303,11 +311,13 @@ const EntranceDoors = ({
             duration: 1.8,
             ease: 'power2.inOut'
         }, 0.3);
-    };
+        return () => { tl.kill(); };
+    }, [camera, corridorReady, isAnimating, onComplete]);
 
     // Handle hover - doors slightly open to indicate interactivity
     const handlePointerEnter = () => {
         if (isOpen || isAnimating || isMobile) return;
+        onPrepare();
         document.body.style.cursor = "pointer";
 
         // Slightly open doors on hover

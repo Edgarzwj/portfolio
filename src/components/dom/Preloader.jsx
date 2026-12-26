@@ -207,16 +207,7 @@ const Preloader = ({ onComplete, ready }) => {
   // SMOOTH LOADING LOGIC
   // ----------------------------------------
   useEffect(() => {
-    let newTarget = 0;
-    if (active) {
-      newTarget = (realProgress / 100) * 85;
-    } else {
-      if (ready) {
-        newTarget = 100;
-      } else {
-        newTarget = 90;
-      }
-    }
+    const newTarget = ready ? 100 : active ? (realProgress / 100) * 85 : 90;
 
     setTargetProgress(prev => Math.max(prev, newTarget));
   }, [realProgress, active, ready]);

@@ -4,6 +4,7 @@ import { Text, useTexture, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import RoomInterior from './RoomInterior';
+import { prepareRoom } from './roomAssets';
 import '../shaders/RevealMaterial'; // Registers alpha-discard reveal shader
 import { useScene } from '../../../context/SceneContext';
 import { useAchievements } from '../../../context/AchievementsContext';
@@ -85,14 +86,13 @@ const DoorSection = ({
     const handlePaintedRef = useRef(); // Painted handle mesh visibility
     const doorPaintedRef = useRef(); // Painted door mesh visibility
     const handleHideDelayRef = useRef(); // Track pending gsap.delayedCall for handle visibility
-    const [isHovered, setIsHovered] = useState(false);
+    const hovered = useRef(false);
     const [isOpen, setIsOpen] = useState(false);
     const [isAnimating, setIsAnimating] = useState(false);
-    const isNearRef = useRef(false);
     const [isInsideRoom, setIsInsideRoom] = useState(false);
     const [isTiltLocked, setIsTiltLocked] = useState(false); // Lock tilt when entering room
     const [shouldRenderRoom, setShouldRenderRoom] = useState(false); // Lazy loading state
-    const [roomReady, setRoomReady] = useState(false); // Room signaled it's ready
+    const roomReadyRef = useRef(false);
     const { camera } = useThree();
     const closeTimerRef = useRef(null);
     const loadTimeoutRef = useRef(null); // Ref for the room loading fallback timeout
@@ -110,6 +110,9 @@ const DoorSection = ({
         isTeleporting,
         isFastTeleport,
         signalRoomReady,
+        cancelTeleport,
+        sceneLoadNotice,
+        setSceneLoadNotice,
         teleportPhase // We need this to delay reset until curtain is closed
     } = useScene();
 
@@ -160,7 +163,6 @@ const DoorSection = ({
             setIsAnimating(false);
             setShouldRenderRoom(false); // Unmount room content
             setIsTiltLocked(false);
-            setRoomReady(false);
             roomReadyRef.current = false;
 
             // 2. Reset Door/Handle Rotation (Visuals)
@@ -320,7 +322,7 @@ const DoorSection = ({
         if (compileFramesRef.current < 2) {
             compileFramesRef.current++;
             if (compileFramesRef.current === 2) {
-                if (!isHovered && !isOpen) {
+                if (!hovered.current && !isOpen) {
                     if (doorPaintedRef.current) doorPaintedRef.current.visible = false;
                     if (handlePaintedRef.current) handlePaintedRef.current.visible = false;
                 }
@@ -338,7 +340,6 @@ const DoorSection = ({
         } else {
             // Normal proximity-based tilting
             const distance = Math.abs(camera.position.z - position[2]);
-            isNearRef.current = distance < 8;
 
             if (distance < TILT_START && distance > TILT_PEAK) {
                 const t = (TILT_START - distance) / (TILT_START - TILT_PEAK);
@@ -386,11 +387,32 @@ const DoorSection = ({
         };
     }, []);
 
+    const handleRoomLoadError = useCallback((error) => {
+        console.error('Could not load room', error);
+        clearTimeout(loadTimeoutRef.current);
+        roomReadyRef.current = false;
+        hovered.current = false;
+        const saved = savedCameraState.current;
+        camera.position.set(saved.x, saved.y, saved.z);
+        camera.rotation.set(saved.rotationX, saved.rotationY, saved.rotationZ);
+        if (doorRef.current) doorRef.current.rotation.y = 0;
+        if (handleRef.current) handleRef.current.rotation.z = 0;
+        setShouldRenderRoom(false);
+        setIsOpen(false);
+        setIsInsideRoom(false);
+        setIsAnimating(false);
+        setIsTiltLocked(false);
+        contextExitRoom();
+        cancelTeleport();
+        setCameraOverride?.(false);
+        setSceneLoadNotice('roomError');
+    }, [camera, cancelTeleport, contextExitRoom, setCameraOverride, setSceneLoadNotice]);
+
     const handleClick = useCallback((e) => {
         // e might be null or synthetic from teleport
         e?.stopPropagation?.();
         const isTeleport = e?.isTeleport || false;
-        if (isAnimating) return;
+        if (isAnimating || sceneLoadNotice === 'roomLoading') return;
 
         if (isOpen) {
             closeDoor();
@@ -399,8 +421,11 @@ const DoorSection = ({
 
         // Reset cursor on transition
         document.body.style.cursor = "auto";
+        hovered.current = false;
 
         setIsAnimating(true);
+        setSceneLoadNotice('roomLoading');
+        prepareRoom(label);
 
         // Take control of camera from hook
         setCameraOverride?.(true);
@@ -502,31 +527,16 @@ const DoorSection = ({
                     rotationY: camera.rotation.y
                 };
 
-                // Lazy Load Room:
-                // 1. Camera is now aligned.
-                // 2. Start rendering the room.
-                // 3. Door will open when room signals ready via onReady callback
-                //    OR after fallback timeout for rooms without onReady support
                 setShouldRenderRoom(true);
-
-                // During FAST teleport, we still want to WAIT for the room to be ready!
-                // So we do NOT open immediately anymore. We let the onReady callback handle it.
-                // But we still set the flag so handleRoomReady knows to use fast animation.
-
-                // Fallback: If room doesn't call onReady within 8000ms, open door anyway
-                // This ensures all rooms work even if they don't implement onReady
+                // A failed or stalled room returns to the corridor; never fly into an empty scene.
                 loadTimeoutRef.current = setTimeout(() => {
                     if (!roomReadyRef.current) {
-                        console.warn(`[DoorSection ${label}] Room load timeout - forcing open`);
-                        roomReadyRef.current = true;
-                        setRoomReady(true);
-                        // If it timed out, we still use the current mode preference
-                        openDoor(useFastMode);
+                        handleRoomLoadError(new Error(`Timed out loading ${label}`));
                     }
-                }, 8000);
+                }, 60000);
             }
         });
-    }, [camera, side, isOpen, isAnimating, setCameraOverride, isFastTeleport]);
+    }, [camera, side, isOpen, isAnimating, setCameraOverride, isFastTeleport, label, handleRoomLoadError, sceneLoadNotice, setSceneLoadNotice]);
 
     const openDoor = useCallback((fastMode = false) => {
         if (!doorRef.current) return;
@@ -610,8 +620,6 @@ const DoorSection = ({
 
     // Handle room ready callback - open door when room is fully loaded
     // Use ref to prevent multiple calls (state might not update fast enough)
-    const roomReadyRef = useRef(false);
-
     const handleRoomReady = useCallback(() => {
         // Guard: only call openDoor once
         if (roomReadyRef.current) return;
@@ -620,10 +628,10 @@ const DoorSection = ({
         if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
 
         roomReadyRef.current = true;
-        setRoomReady(true);
+        setSceneLoadNotice(null);
         // Use the current context state to decide if we should do a fast open
         openDoor(isFastTeleport);
-    }, [openDoor, isFastTeleport]);
+    }, [openDoor, isFastTeleport, setSceneLoadNotice]);
 
     // Exit room function - TRUE REVERSE animation (like rewinding video)
     const exitRoom = useCallback(() => {
@@ -719,7 +727,6 @@ const DoorSection = ({
                                 setIsInsideRoom(false);
                                 setIsAnimating(false);
                                 setIsTiltLocked(false);
-                                setRoomReady(false);
                                 roomReadyRef.current = false;
 
                                 setShouldRenderRoom(false);
@@ -825,11 +832,11 @@ const DoorSection = ({
 
     // Handle hover effects
     const handlePointerEnter = () => {
-        if (isOpen || isAnimating) return;
-        setIsHovered(true);
+        if (isOpen || isAnimating || hovered.current) return;
+        hovered.current = true;
         document.body.style.cursor = "pointer";
 
-        if (hoverAudioRef.current && !isHovered) {
+        if (hoverAudioRef.current) {
             const vol = isMuted ? 0 : DOOR_AUDIO_SETTINGS.hoverVolume * globalVolume;
             hoverAudioRef.current.setVolume(vol);
             
@@ -883,8 +890,8 @@ const DoorSection = ({
     };
 
     const handlePointerLeave = () => {
-        if (isOpen || isAnimating) return;
-        setIsHovered(false);
+        if (isOpen || isAnimating || !hovered.current) return;
+        hovered.current = false;
         document.body.style.cursor = "auto";
 
         if (hoverAudioRef.current && hoverAudioRef.current.isPlaying) {
@@ -1166,6 +1173,7 @@ const DoorSection = ({
                         label={label}
                         showRoom={shouldRenderRoom}
                         onReady={handleRoomReady}
+                        onLoadError={handleRoomLoadError}
                         isExiting={isInsideRoom && isAnimating}
                     />
 

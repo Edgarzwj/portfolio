@@ -1,12 +1,10 @@
-import { useState, Suspense, useEffect, useCallback, useLayoutEffect, lazy } from 'react';
-import { Canvas, useThree, useFrame, useLoader } from '@react-three/fiber';
-import { Preload, useTexture, PerformanceMonitor } from '@react-three/drei';
-import * as THREE from 'three';
+import { useState, Suspense, useEffect, useCallback, lazy } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { PerformanceMonitor } from '@react-three/drei';
 
 import Preloader from './components/dom/Preloader';
 import PaperTransition from './components/dom/PaperTransition';
 import { AudioProvider, useAudio } from './context/AudioManager';
-import { initAudio } from './utils/audioManager';
 import { PerformanceProvider, usePerformance } from './context/PerformanceContext';
 import { SceneProvider, useScene } from './context/SceneContext';
 import NavigationUI from './components/ui/NavigationUI';
@@ -14,9 +12,10 @@ import LanguageToggleButton from './components/ui/LanguageToggleButton';
 import GlobalOverlay from './components/ui/GlobalOverlay';
 import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import ResponsiveCamera from './components/canvas/ResponsiveCamera';
+import { framePointerEvents } from './components/canvas/framePointerEvents';
+import SceneLoadNotice from './components/dom/SceneLoadNotice';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import posthog from 'posthog-js';
-import { loadSanityData } from './hooks/useSanityData';
 
 // Initialize PostHog (only when a key is configured)
 if (import.meta.env.VITE_POSTHOG_KEY) posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
@@ -28,54 +27,6 @@ if (import.meta.env.VITE_POSTHOG_KEY) posthog.init(import.meta.env.VITE_POSTHOG_
 const Experience = lazy(() => import('./components/canvas/Experience'));
 
 import './styles/main.scss';
-
-// --- CONDITIONAL ASSET PRELOADING ---
-// On high-end devices, preloads everything for zero stutter.
-// On mobile/low-end devices, only preloads core textures to prevent Out Of Memory crashes.
-import { 
-  ENTRANCE_TEXTURES, 
-  CORRIDOR_TEXTURES, 
-  UI_TEXTURES,
-  PRELOAD_ALL, 
-  PRELOAD_LOADER,
-  ABOUT_TEXTURES,
-  IMAGE_ASSETS,
-  filterTexturesByDevice
-} from './config/texturePreloadList';
-import { TextureLoader } from 'three';
-
-// Standard Browser-level Image Preloader (for <img> tags)
-const preloadBrowserImage = (path) => {
-  if (typeof window === 'undefined') return;
-  const img = new Image();
-  img.src = path;
-};
-
-const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-const isWeakCPU = typeof navigator.hardwareConcurrency !== 'undefined' && navigator.hardwareConcurrency <= 4;
-const isLowRAM = typeof navigator.deviceMemory !== 'undefined' && navigator.deviceMemory <= 4;
-const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 450;
-const isLowEnd = isMobileDevice || isWeakCPU || isLowRAM || isSmallScreen;
-
-// Refined check for "hover capability" (non-touch devices should have hover: hover)
-// Laptops with touch screens (which also have a mouse/trackpad) will return true here.
-const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
-
-// Trigger Three.js preloads at module level (as standard for Drei)
-if (isLowEnd) {
-  const CORE_TEXTURES = [...ENTRANCE_TEXTURES, ...CORRIDOR_TEXTURES, ...UI_TEXTURES, ...IMAGE_ASSETS];
-  const filteredCore = filterTexturesByDevice(CORE_TEXTURES, supportsHover);
-  const filteredAbout = filterTexturesByDevice(ABOUT_TEXTURES, supportsHover);
-
-  filteredCore.forEach(path => useTexture.preload(path));
-  filteredAbout.forEach(path => useLoader.preload(TextureLoader, path));
-} else {
-  const filteredAll = filterTexturesByDevice(PRELOAD_ALL, supportsHover);
-  const filteredLoader = filterTexturesByDevice(PRELOAD_LOADER, supportsHover);
-  
-  filteredAll.forEach(path => useTexture.preload(path));
-  filteredLoader.forEach(path => useLoader.preload(TextureLoader, path));
-}
 
 // Helper component to handle global audio enable on interaction
 const GlobalAudioEnabler = () => {
@@ -94,29 +45,12 @@ const GlobalAudioEnabler = () => {
   return null;
 };
 
-// Scene background using corridor wall texture (static, no animation)
-const PaperSceneBackground = () => {
-  const { scene } = useThree();
-  const texture = useTexture('/textures/paper-texture.webp');
-
-  useEffect(() => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    scene.background = texture;
-
-    return () => {
-      scene.background = null;
-    };
-  }, [scene, texture]);
-
-  return null;
-};
-
 // Bridge component to use hooks inside SceneProvider
 // Handles dynamic meta tags + deep link auto-teleport
 function DocumentMetaBridge() {
   useDocumentMeta();
 
-  const { initialRoom, deeplinkHandled, hasEntered, teleportTo, markEntered } = useScene();
+  const { initialRoom, deeplinkHandled, hasEntered, teleportTo } = useScene();
 
   // Deep linking: if user lands on e.g. /gallery, auto-teleport after scene loads
   useEffect(() => {
@@ -135,12 +69,7 @@ function AppContent() {
   const [sceneReady, setSceneReady] = useState(false);
 
   // Use Performance Context
-  const { settings, downgradeTier, tier } = usePerformance();
-
-  // Force initialize audio in the background on mount
-  useEffect(() => {
-    initAudio();
-  }, []);
+  const { settings, downgradeTier } = usePerformance();
 
   const handleSceneReady = useCallback(() => {
     requestAnimationFrame(() => {
@@ -157,6 +86,7 @@ function AppContent() {
           {/* Full screen 3D Canvas */}
           <div className="canvas-wrapper">
             <Canvas
+              events={framePointerEvents}
               camera={{
                 position: [0, 0.2, 28],
                 fov: 60,
@@ -177,11 +107,14 @@ function AppContent() {
               <fog attach="fog" args={['#fafafa', 15, 50]} />
 
               {/* Scale performance down if fps drops */}
-              <PerformanceMonitor
-                onDecline={() => downgradeTier()}
-                flipflops={3}
-                onFallback={() => downgradeTier()}
-              />
+              {sceneReady && (
+                <PerformanceMonitor
+                  iterations={5}
+                  onDecline={({ fps }) => downgradeTier(fps < 24)}
+                  flipflops={3}
+                  onFallback={() => downgradeTier(true)}
+                />
+              )}
 
               {/* Advanced FPS & Performance Monitor */}
               {/* <Perf position="top-left" minimal={false} /> */}
@@ -190,12 +123,7 @@ function AppContent() {
               <ResponsiveCamera />
 
               <Suspense fallback={null}>
-                <Experience
-                  isLoaded={isLoaded}
-                  onSceneReady={handleSceneReady}
-                  performanceTier={tier}
-                />
-                <Preload all />
+                <Experience onSceneReady={handleSceneReady} />
               </Suspense>
             </Canvas>
           </div>
@@ -208,6 +136,7 @@ function AppContent() {
               <GlobalOverlay />
               <PaperTransition />
               <ScreenReaderOverlay />
+              <SceneLoadNotice />
             </>
           )}
 
@@ -226,17 +155,6 @@ import { AchievementsProvider } from './context/AchievementsContext';
 import { LanguageProvider } from './i18n/LanguageContext';
 
 export default function App() {
-  // Preload browser-based images (for standard <img> tags) immediately upon mounting App
-  // This ensures they are in the network waterfall during the initial loading phase.
-  useEffect(() => {
-    // Eagerly preload Sanity CMS data and images
-    loadSanityData();
-
-    const filteredImages = filterTexturesByDevice(IMAGE_ASSETS, supportsHover);
-    // console.log(`[Preload] Triggering browser-level image preloads for ${filteredImages.length} assets.`);
-    filteredImages.forEach(path => preloadBrowserImage(path));
-  }, []);
-
   return (
     <LanguageProvider>
       <PerformanceProvider>

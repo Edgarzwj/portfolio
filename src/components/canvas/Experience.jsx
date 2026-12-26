@@ -1,128 +1,93 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-
-import InfiniteCorridorManager from './corridor/InfiniteCorridorManager';
-import EntranceDoors from './entrance/EntranceDoors';
-import EmptyCorridor from './entrance/EmptyCorridor';
-import TeleportRoom from './corridor/TeleportRoom';
-import RoomWarmup from './corridor/RoomWarmup';
-import useInfiniteCamera from '../../hooks/useInfiniteCamera';
-import AmbientDust from './corridor/AmbientDust';
-import SignSystem from './entrance/SignSystem';
-import LanguageFrame from './entrance/LanguageFrame';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useThree } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
+import { entranceTextures } from '../../config/texturePreloadList';
 import { useScene } from '../../context/SceneContext';
+import useInfiniteCamera from '../../hooks/useInfiniteCamera';
+import { isTouchDevice } from '../../utils/deviceDetect';
+import EmptyCorridor from './entrance/EmptyCorridor';
+import EntranceDoors from './entrance/EntranceDoors';
+import LanguageFrame from './entrance/LanguageFrame';
+import SignSystem from './entrance/SignSystem';
+import SceneLoadBoundary from './SceneLoadBoundary';
 
-// Positioning:
-// - Segment -1's SegmentDoors are at Z=15
-// - Entrance doors at Z=22 (in front of segment doors)
-// - ITOM/Avatar at Z≈5.5
-// - Camera starts at Z=28, ends at Z=8 (in front of avatar)
-const ENTRANCE_DOORS_Z = 22;
+const ENTRANCE_Z = 22;
+const loadCorridor = () => import('./corridor/InfiniteCorridorManager');
+const Corridor = lazy(loadCorridor);
 
-/**
- * Experience Component
- * 
- * Flow:
- * 1. Preloader fades out -> user sees 3D entrance doors
- * 2. Click doors -> they open + camera flies through
- * 3. Behind doors: infinite corridor with ITOM
- */
-const Experience = ({ isLoaded, onSceneReady, performanceTier }) => {
-    // Use SceneContext for room state
-    const { hasEntered, markEntered, enterRoom, isTeleporting, isInRoom, pendingDoorClick } = useScene();
+entranceTextures(isTouchDevice() || window.innerWidth < 1000).forEach(path => useTexture.preload(path));
 
+function SceneReady({ onReady }) {
+    useEffect(() => { onReady(); }, [onReady]);
+    return null;
+}
+
+function prepareCorridor() {
+    // Warm the next assets on hover without mounting the hallway behind the door.
+    loadCorridor().catch(() => {});
+}
+
+export default function Experience({ onSceneReady }) {
+    const { hasEntered, markEntered, enterRoom, isTeleporting, isInRoom, setSceneLoadNotice } = useScene();
     const { camera } = useThree();
+    const [corridorRequested, setCorridorRequested] = useState(false);
+    const [corridorReady, setCorridorReady] = useState(false);
+    const corridorControlEnabled = hasEntered && !isTeleporting && !isInRoom;
 
-    // Camera control - both scroll and parallax only work after entering
-    // Disable during teleporting to prevent scroll interference
     const { setCameraOverride } = useInfiniteCamera({
         segmentLength: 80,
         scrollSpeed: 0.025,
         parallaxIntensity: 0.4,
         smoothing: 0.06,
-        scrollEnabled: hasEntered && !isTeleporting && !isInRoom,
-        parallaxEnabled: hasEntered && !isTeleporting && !isInRoom
+        scrollEnabled: corridorControlEnabled,
+        parallaxEnabled: corridorControlEnabled,
     });
 
-    // NOTE: Camera override is now managed directly by DoorSection.jsx
-    // We removed the useEffect that was calling setCameraOverride here because
-    // it conflicted with DoorSection's direct control and caused camera jumps.
-    // The scrollEnabled/parallaxEnabled props already handle disabling scroll when in room.
+    const requestCorridor = useCallback(() => {
+        setCorridorRequested(true);
+        setSceneLoadNotice('corridorLoading');
+    }, [setSceneLoadNotice]);
 
+    const corridorMounted = useCallback(() => {
+        setCorridorReady(true);
+        setSceneLoadNotice(null);
+    }, [setSceneLoadNotice]);
 
-    // Handle entrance complete
-    const handleEntranceComplete = useCallback(() => {
-        markEntered();
-    }, [markEntered]);
-
-    // Handle door enter from inside corridor
-    const handleDoorEnter = useCallback((doorId) => {
-        enterRoom(doorId);
-        // console.log('Entering:', doorId);
-    }, [enterRoom]);
-
-    // Optimization: Low tier has simpler lighting
-    const isLowTier = performanceTier === 'LOW';
+    const corridorFailed = useCallback((error) => {
+        console.error('Could not load the corridor', error);
+        setSceneLoadNotice('corridorError');
+    }, [setSceneLoadNotice]);
 
     return (
         <>
-            {/* === ROOM WARM-UP (pre-renders all rooms off-screen during preloader) === */}
-            {/* RoomWarmup mounts all 4 rooms 500 units below, compiles shaders via gl.compile(), 
-                then self-destructs and signals onSceneReady. This ensures both corridor segments
-                AND room shaders are pre-compiled before the user starts interacting. */}
-            <RoomWarmup onWarmupComplete={onSceneReady} isLowTier={isLowTier} />
-
-            {/* === GLOBAL LIGHTING === */}
-            {/* <ambientLight intensity={isLowTier ? 2.5 : 2.2} /> */}
-            {/* <directionalLight
-                position={[5, 10, 5]}
-                intensity={0.8}
-                color="#acacac"
-                castShadow={!isLowTier}
-                shadow-mapSize={[1024, 1024]}
-            /> */}
-            {/* <directionalLight position={[-5, 8, -10]} intensity={0.4} color="#ffffff" /> */}
-
-            {/* === EMPTY CORRIDOR (provides context during entrance) === */}
             {!hasEntered && (
-                <EmptyCorridor camera={camera} />
+                <>
+                    <EmptyCorridor camera={camera} />
+                    <EntranceDoors
+                        position={[0, 0, ENTRANCE_Z]}
+                        onPrepare={prepareCorridor}
+                        onRequest={requestCorridor}
+                        corridorReady={corridorReady}
+                        onComplete={markEntered}
+                    />
+                    <SignSystem position={[0, 0, ENTRANCE_Z]} />
+                    <LanguageFrame position={[3.5, 1.9, 22.5]} />
+                    <SceneReady onReady={onSceneReady} />
+                </>
             )}
 
-            {/* === ENTRANCE DOORS (visible until entered) === */}
-            {!hasEntered && (
-                <EntranceDoors
-                    position={[0, 0, ENTRANCE_DOORS_Z]}
-                    onComplete={handleEntranceComplete}
-                />
+            {corridorRequested && (
+                <SceneLoadBoundary onError={corridorFailed}>
+                    <Suspense fallback={null}>
+                        <Corridor
+                            onDoorEnter={enterRoom}
+                            entering={!hasEntered}
+                            setCameraOverride={setCameraOverride}
+                        />
+                        <SceneReady onReady={corridorMounted} />
+                    </Suspense>
+                </SceneLoadBoundary>
             )}
-
-            {/* Separate SignSystem to avoid fragment nesting issues if any */}
-            {!hasEntered && (
-                <SignSystem position={[0, 0, ENTRANCE_DOORS_Z]} />
-            )}
-
-            {/* Language toggle frame on the entrance wall (tap to switch EN/中文).
-                Placed on the right brick wall, clear of the door/window/bug hitboxes
-                and well within the desktop/landscape viewport. On narrow portrait
-                screens an HTML fallback button (top-center) covers the switch. */}
-            {!hasEntered && (
-                <LanguageFrame position={[3.5, 1.9, 22.5]} />
-            )}
-
-            {/* === INFINITE CORRIDOR (segment -1 SegmentDoors hidden during entrance) === */}
-            <AmbientDust />
-            <InfiniteCorridorManager
-                onDoorEnter={handleDoorEnter}
-                hideDoorsForSegments={hasEntered ? [] : [-1]} // Hide segment -1's doors until entered
-                clipSegmentNeg1={!hasEntered} // Clip segment -1 visualization until entered
-                setCameraOverride={setCameraOverride}
-            />
-
-            {/* === TELEPORT ROOM (renders room directly during teleportation) === */}
-            <TeleportRoom />
         </>
     );
-};
-
-export default Experience;
-
+}

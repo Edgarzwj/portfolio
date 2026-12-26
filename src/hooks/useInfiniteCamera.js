@@ -168,7 +168,8 @@ const useInfiniteCamera = ({
         // Always track mouse position for smooth transition when enabled
         const normalizedX = (e.clientX / window.innerWidth) * 2 - 1;
         const normalizedY = (e.clientY / window.innerHeight) * 2 - 1;
-        lastMousePos.current = { x: normalizedX, y: normalizedY };
+        lastMousePos.current.x = normalizedX;
+        lastMousePos.current.y = normalizedY;
 
         // Only apply parallax when enabled
         if (!parallaxEnabledRef.current) return;
@@ -287,7 +288,7 @@ const useInfiniteCamera = ({
     }, [handleWheel, handleMouseMove, handleKeyDown, handleTouchStart, handleTouchMove, handleDeviceOrientation, requestGyroscopePermission]);
 
     // Main camera update loop
-    useFrame(() => {
+    useFrame((_state, delta) => {
         // If camera override is active, let external code control the camera
         if (cameraOverride.current) {
             return;
@@ -310,9 +311,10 @@ const useInfiniteCamera = ({
 
         // Smooth parallax - always update when parallax is enabled
         if (parallaxActive) {
-            const parallaxSmoothing = justEnabled.current ? 0.02 : smoothing * 0.8;
-            parallax.current.x = THREE.MathUtils.lerp(parallax.current.x, targetParallax.current.x, parallaxSmoothing);
-            parallax.current.y = THREE.MathUtils.lerp(parallax.current.y, targetParallax.current.y, parallaxSmoothing);
+            const elapsed = Math.min(delta, 0.05);
+            const response = justEnabled.current ? 5 : 12;
+            parallax.current.x = THREE.MathUtils.damp(parallax.current.x, targetParallax.current.x, response, elapsed);
+            parallax.current.y = THREE.MathUtils.damp(parallax.current.y, targetParallax.current.y, response, elapsed);
 
             // Smooth swipe glance (mobile horizontal swipe)
             swipeGlance.current = THREE.MathUtils.lerp(swipeGlance.current, targetSwipeGlance.current, 0.08);

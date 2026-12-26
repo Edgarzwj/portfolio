@@ -1,8 +1,5 @@
 import { useState, useEffect } from 'react';
 import { sanityClient, urlFor, getProxyUrl, isSanityConfigured } from '../config/sanity';
-import { useTexture } from '@react-three/drei';
-import { useLoader } from '@react-three/fiber';
-import { TextureLoader } from 'three';
 
 // Flaga bezpieczeństwa: Jeśli użytkownik nie wpisał jeszcze Project ID,
 // hooki zwrócą null, co pozwoli na załadowanie danych hardcodowanych (fallback).
@@ -30,16 +27,6 @@ function subscribe(listener) {
 function notifyUpdate() {
     listeners.forEach(l => l());
 }
-
-// Pomocniczy preloader dla zwykłych obrazków HTML (np. certyfikatów)
-const preloadBrowserImage = (path) => {
-    if (typeof window === 'undefined' || !path) return;
-    const img = new Image();
-    img.src = path;
-};
-
-// Sprawdzenie, czy urządzenie obsługuje hover (kursory, komputery)
-const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
 
 export function loadSanityData() {
     if (!isSanityConfigured) {
@@ -161,49 +148,6 @@ export function loadSanityData() {
                 };
             }
 
-            // PRELOADING ZDJĘĆ/TEKSTUR Z SANITY
-            
-            // 1. Projekty galerii
-            if (cache.projects) {
-                cache.projects.forEach(p => {
-                    if (p.front) {
-                        useTexture.preload(p.front);
-                        preloadBrowserImage(p.front);
-                    }
-                    // Optymalizacja mobilna: Ładujemy malowane wersje TYLKO jeśli urządzenie wspiera hover (komputery)
-                    if (p.painted && supportsHover) {
-                        useTexture.preload(p.painted);
-                        preloadBrowserImage(p.painted);
-                    }
-                });
-            }
-
-            // 2. Studio
-            if (cache.content) {
-                cache.content.forEach(c => {
-                    if (c.frontTexture) {
-                        useLoader.preload(TextureLoader, c.frontTexture);
-                        preloadBrowserImage(c.frontTexture);
-                    }
-                    // Optymalizacja mobilna: Ładujemy malowane wersje TYLKO dla komputerów (z myszką/hover)
-                    if (c.paintedFrontTexture && supportsHover) {
-                        useLoader.preload(TextureLoader, c.paintedFrontTexture);
-                        preloadBrowserImage(c.paintedFrontTexture);
-                    }
-                });
-            }
-
-            // 3. Nagrody (certyfikaty w oknach 2D) - preload w przeglądarce
-            if (cache.awards) {
-                ['sotd', 'sotm', 'other'].forEach(category => {
-                    cache.awards[category].items.forEach(item => {
-                        if (item.image) {
-                            preloadBrowserImage(item.image);
-                        }
-                    });
-                });
-            }
-
             cache.loaded = true;
             cache.loading = false;
         } catch (error) {
@@ -288,6 +232,3 @@ export function useAwards() {
 
     return awardsData;
 }
-
-// Automatyczne odpalenie pobierania przy załadowaniu modułu JS
-loadSanityData();

@@ -1182,41 +1182,22 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         cardRef.current.scale.setScalar(scale);
     });
 
+    const paintCard = (event, active) => {
+        if (isMobile || isTransitioning) return;
+        event.stopPropagation();
+        setHovered(active);
+        if (materialRef.current && project.paintedTexture && !isSelected) {
+            gsap.to(materialRef.current, {
+                uProgress: active ? 1 : 0,
+                duration: active ? 0.8 : 0.5,
+                ease: 'power2.out',
+                overwrite: 'auto',
+            });
+        }
+    };
+
     return (
-        <group
-            ref={cardRef}
-            onClick={handleClick}
-            onPointerEnter={(e) => {
-                if (isMobile || isTransitioning) return;
-                e.stopPropagation();
-                setHovered(true);
-
-                // Brush reveal animation
-                if (materialRef.current && project.paintedTexture && !isSelected) {
-                    gsap.to(materialRef.current, {
-                        uProgress: 1.0,
-                        duration: 0.8,
-                        ease: 'power2.out',
-                        overwrite: 'auto'
-                    });
-                }
-            }}
-            onPointerLeave={(e) => {
-                if (isMobile || isTransitioning) return;
-                e.stopPropagation();
-                setHovered(false);
-
-                // Reverse brush reveal animation ONLY if NOT selected
-                if (materialRef.current && project.paintedTexture && !isSelected) {
-                    gsap.to(materialRef.current, {
-                        uProgress: 0.0,
-                        duration: 0.5,
-                        ease: 'power2.out',
-                        overwrite: 'auto'
-                    });
-                }
-            }}
-        >
+        <group ref={cardRef}>
             {/* Clothespin (Top Center) - Does NOT move with paperRef */}
             <mesh position={[0, -0.08, 0.15]} rotation={[0, 0, Math.PI]}>
                 <planeGeometry args={[0.3, 0.2]} />
@@ -1233,6 +1214,15 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 ref={paperRef}
                 position={[0, -1.1, 0]}
             >
+                {/* Pick a flat proxy instead of raycasting the detailed paper and all its children. */}
+                <mesh
+                    onClick={handleClick}
+                    onPointerEnter={event => paintCard(event, true)}
+                    onPointerLeave={event => paintCard(event, false)}
+                >
+                    <planeGeometry args={[1.5, 2]} />
+                    <meshBasicMaterial visible={false} side={THREE.DoubleSide} />
+                </mesh>
                 <mesh>
                     <planeGeometry args={[1.5, 2, 16, 16]} />
                     <PaperMaterial
@@ -1279,7 +1269,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     </CjkText>
 
                     {/* Warstwa 3: Niewidoczny hit-area pokrywający cały przycisk - łapie WSZYSTKIE eventy */}
-                    <mesh
+                    {buttonActive && <mesh
                         position={[0, 0, 0.02]}
                         onClick={(e) => {
                             if (buttonActive) {
@@ -1301,8 +1291,8 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         }}
                     >
                         <planeGeometry args={[1.2, 1.2 / 3.613]} />
-                        <meshBasicMaterial color="#e0e0e0" transparent={true} opacity={0} />
-                    </mesh>
+                        <meshBasicMaterial visible={false} />
+                    </mesh>}
                 </group>
 
                 {/* === TEKST NA PLECACH KARTKI (PROJECT DETAILS) === */}

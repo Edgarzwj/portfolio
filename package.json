@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:pages": "vite build --base=/portfolio/ && node fix-dist-base.cjs",
+    "test:performance": "node --test scripts/portfolio-performance.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

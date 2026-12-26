@@ -1,20 +1,15 @@
 /**
- * Texture Preload List - ALL textures for the entire experience
- * Everything loads during the initial preloader for zero stutter when entering rooms.
+ * Texture manifests for each stage of the 3D exhibition.
  */
 
 // Entrance scene textures
 export const ENTRANCE_TEXTURES = [
-    // Core
-    '/textures/paper-texture.webp',
     // Doors
     '/textures/doors/frame_sketch.webp',
     '/textures/doors/door_left_sketch.webp',
     '/textures/doors/door_right_sketch.webp',
     '/textures/doors/handle_left_sketch.webp',
     '/textures/doors/handle_right_sketch.webp',
-    '/textures/doors/door_back_left_sketch.webp',
-    '/textures/doors/pien.webp',
     // Environment
     '/textures/entrance/wall_bricks_2.webp',
     '/textures/entrance/stone-path.webp',
@@ -33,6 +28,20 @@ export const ENTRANCE_TEXTURES = [
     // Images
     '/images/ink-splash.webp',
 ];
+
+export function entranceTextures(isTouchLayout) {
+    return [...ENTRANCE_TEXTURES, ...(isTouchLayout ? [
+        '/textures/doors/door_back.webp',
+        '/textures/doors/pien_sketch.webp',
+    ] : [
+        '/textures/doors/door_back_left_sketch.webp',
+        '/textures/doors/pien.webp',
+        '/textures/doors/door_left_painted.webp',
+        '/textures/doors/door_right_painted.webp',
+        '/textures/doors/handle_left_painted.webp',
+        '/textures/doors/handle_right_painted.webp',
+    ])];
+}
 
 // Corridor scene textures
 export const CORRIDOR_TEXTURES = [
@@ -294,23 +303,6 @@ export const STUDIO_TEXTURES = [
 // ============================================
 // COMBINED EXPORTS
 // ============================================
-
-// Textures loaded via useTexture (drei) - entrance, corridor, UI, gallery, contact
-export const PRELOAD_ALL = [
-    ...ENTRANCE_TEXTURES,
-    ...CORRIDOR_TEXTURES,
-    ...UI_TEXTURES,
-    ...GALLERY_TEXTURES,
-    ...CONTACT_TEXTURES,
-    ...IMAGE_ASSETS,
-];
-
-
-// Textures loaded via useLoader(TextureLoader) - about, studio
-export const PRELOAD_LOADER = [
-    ...ABOUT_TEXTURES,
-    ...STUDIO_TEXTURES,
-];
 
 /**
  * Filters the preload list based on whether the device supports hover (desktop) 

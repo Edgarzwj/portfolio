@@ -20,6 +20,7 @@ export const SceneProvider = ({ children }) => {
     const [hasEntered, setHasEntered] = useState(false);  // Has user clicked entrance doors?
     const [exitRequested, setExitRequested] = useState(false); // Signal to request exit from room
     const [overlayContent, setOverlayContent] = useState(null); // Content for overlay (Studio monitor etc)
+    const [sceneLoadNotice, setSceneLoadNotice] = useState(null);
 
     // Teleportation states
     const [teleportTarget, setTeleportTarget] = useState(null); // Room ID to teleport to
@@ -76,14 +77,14 @@ export const SceneProvider = ({ children }) => {
 
     // Initiate teleport - called when user clicks room on map
     const teleportTo = useCallback((roomId) => {
-        if (isTeleporting || roomId === currentRoom) return; // Prevent double teleport or same room
+        if (isTeleporting || roomId === currentRoom || sceneLoadNotice === 'roomLoading') return;
 
         setTeleportTarget(roomId);
         setIsTeleporting(true);
         setIsFastTeleport(true); // Enable fast teleport mode
         setTeleportPhase('closing'); // Paper starts closing
         setOverlayContent(null);
-    }, [isTeleporting, currentRoom]);
+    }, [isTeleporting, currentRoom, sceneLoadNotice]);
 
     // Called when paper close animation completes - actually move camera
     const startTeleportTransition = useCallback(() => {
@@ -141,6 +142,8 @@ export const SceneProvider = ({ children }) => {
         hasEntered,
         exitRequested,
         overlayContent, // Exposed
+        sceneLoadNotice,
+        setSceneLoadNotice,
         enterRoom,
         exitRoom,
         requestExit,
@@ -170,6 +173,7 @@ export const SceneProvider = ({ children }) => {
         hasEntered,
         exitRequested,
         overlayContent,
+        sceneLoadNotice,
         enterRoom,
         exitRoom,
         requestExit,

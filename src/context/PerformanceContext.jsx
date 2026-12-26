@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { useThree } from "@react-three/fiber";
 
 // Performance Tiers
 export const TIERS = {
@@ -20,7 +19,7 @@ const SETTINGS = {
     particleCount: 1.0, // 100% particles
   },
   [TIERS.MEDIUM]: {
-    dpr: [1, 1.5], // Cap at 1.5x on mobile to balance quality and GPU fillrate
+    dpr: [1, 1.25],
     shadows: false, // Disable shadows for better mobile performance
     antialias: true,
     powerPreference: "default",
@@ -29,7 +28,7 @@ const SETTINGS = {
     particleCount: 0.6, // 60% particles
   },
   [TIERS.LOW]: {
-    dpr: [0.8, 1], // Minimum 0.8x pixel density to avoid extreme pixelation
+    dpr: 0.75, // A real downscale even on a 1x display
     shadows: false, // Disable shadows completely
     antialias: false, // Disable AA to maximize FPS
     powerPreference: "low-power",
@@ -88,10 +87,10 @@ export const PerformanceProvider = ({ children }) => {
   }, []);
 
   // Function to manually downgrade tier (called by PerformanceMonitor)
-  const downgradeTier = () => {
+  const downgradeTier = (severe = false) => {
     setTier((current) => {
+      if (severe) return TIERS.LOW;
       if (current === TIERS.HIGH) return TIERS.MEDIUM;
-      if (current === TIERS.MEDIUM) return TIERS.LOW;
       return TIERS.LOW;
     });
   };

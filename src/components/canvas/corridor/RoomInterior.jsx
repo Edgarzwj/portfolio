@@ -1,14 +1,13 @@
-import { useMemo, memo, Suspense, useEffect } from 'react';
+import { lazy, useMemo, memo, Suspense, useEffect } from 'react';
 import { Text } from '@react-three/drei';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
-// Eagerly import room components - textures are preloaded during the preloader phase
-import GalleryRoom from '../rooms/Gallery/GalleryRoom';
-import StudioRoom from '../rooms/Studio/StudioRoom';
-import AboutRoom from '../rooms/About/AboutRoom';
-import ContactRoom from '../rooms/Contact/ContactRoom';
 import { CORRIDOR } from '../../../config/corridorPalette';
+import SceneLoadBoundary from '../SceneLoadBoundary';
+import { roomLoaders } from './roomAssets';
+
+const rooms = Object.fromEntries(Object.entries(roomLoaders).map(([label, load]) => [label, lazy(load)]));
 
 // Room configurations
 const ROOM_CONFIG = {
@@ -36,7 +35,7 @@ const NATURAL_TILE_W = (1582 / 94) * 0.15;
  * Memoized room geometry to prevent re-renders and improve performance.
  * Contains corridor + giant room at the end.
  */
-const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
+const RoomInterior = memo(({ label, showRoom, onReady, onLoadError, isExiting }) => {
     const { corridorWidth, corridorHeight, corridorDepth, roomWidth, roomHeight, roomDepth } = ROOM_CONFIG;
     const halfDepth = corridorDepth / 2;
     const roomZ = -corridorDepth - roomDepth / 2;
@@ -121,14 +120,14 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
         roomBackWall: new THREE.PlaneGeometry(roomWidth, roomHeight)
     }), []);
 
-    const isGallery = label === 'THE GALLERY';
+    const Room = rooms[label];
 
     // Trigger onReady for generic rooms (which don't have their own component to do it)
     useEffect(() => {
-        if (showRoom && !['THE GALLERY', 'THE STUDIO', 'THE ABOUT', "LET'S CONNECT"].includes(label)) {
+        if (showRoom && !Room) {
             onReady?.();
         }
-    }, [showRoom, label, onReady]);
+    }, [showRoom, Room, onReady]);
 
     return (
         <group position={[0, -0.149, 0]}>
@@ -192,34 +191,13 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
             {/* === ROOM CONTENT === */}
             {showRoom && (
                 <group>
-                    {isGallery ? (
-                        // === NEW GALLERY ROOM ===
-                        // Positioned at the end of the corridor
+                    {Room ? (
                         <group position={[0, -0.5, -corridorDepth]}>
-                            <Suspense fallback={null}>
-                                <GalleryRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
-                            </Suspense>
-                        </group>
-                    ) : label === 'THE STUDIO' ? (
-                        // === NEW STUDIO ROOM ===
-                        <group position={[0, -0.5, -corridorDepth]}>
-                            <Suspense fallback={null}>
-                                <StudioRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
-                            </Suspense>
-                        </group>
-                    ) : label === 'THE ABOUT' ? (
-                        // === NEW ABOUT ROOM ===
-                        <group position={[0, -0.5, -corridorDepth]}>
-                            <Suspense fallback={null}>
-                                <AboutRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
-                            </Suspense>
-                        </group>
-                    ) : label === "LET'S CONNECT" ? (
-                        // === NEW CONTACT ROOM ===
-                        <group position={[0, -0.5, -corridorDepth]}>
-                            <Suspense fallback={null}>
-                                <ContactRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
-                            </Suspense>
+                            <SceneLoadBoundary onError={onLoadError}>
+                                <Suspense fallback={null}>
+                                    <Room showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                </Suspense>
+                            </SceneLoadBoundary>
                         </group>
                     ) : (
                         // === DEFAULT GENERIC ROOM (For other sections) ===

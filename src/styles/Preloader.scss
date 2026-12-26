@@ -68,3 +68,23 @@
         mix-blend-mode: multiply; // Make it look written on paper
     }
 }
+.scene-load-notice {
+    position: fixed;
+    z-index: 10020;
+    bottom: max(84px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 24px);
+    padding: 10px 14px;
+    border: 1px solid #564b3c;
+    border-radius: 4px;
+    color: #242018;
+    background: #fff9eb;
+    font: 600 15px/1.4 system-ui, sans-serif;
+    text-align: center;
+
+    button {
+        margin-inline-start: 10px;
+        padding: 4px 8px;
+    }
+}
