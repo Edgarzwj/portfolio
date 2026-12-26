@@ -120,6 +120,18 @@ const RoomInterior = memo(({ label, showRoom, onReady, onLoadError, isExiting })
         roomBackWall: new THREE.PlaneGeometry(roomWidth, roomHeight)
     }), []);
 
+    // The geometries, materials, and their cloned maps are local to this vestibule.
+    useEffect(() => () => {
+        Object.values(materials).forEach(material => {
+            material.map?.dispose();
+            material.dispose();
+        });
+    }, [materials]);
+
+    useEffect(() => () => {
+        Object.values(geometries).forEach(geometry => geometry.dispose());
+    }, [geometries]);
+
     const Room = rooms[label];
 
     // Trigger onReady for generic rooms (which don't have their own component to do it)

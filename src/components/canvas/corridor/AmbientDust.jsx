@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePerformance } from '../../../context/PerformanceContext';
@@ -63,6 +63,9 @@ const AmbientDust = () => {
     geo.userData.speeds = speeds;
     return geo;
   }, [count]);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame((state, delta) => {
     const geo = pointsRef.current?.geometry;

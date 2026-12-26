@@ -103,6 +103,8 @@ const Preloader = ({ onComplete, ready }) => {
   const [active, setActive] = useState(true);
 
   useEffect(() => {
+    if (isDone) return;
+
     let t = 0;
     const origOnStart = THREE.DefaultLoadingManager.onStart;
     const origOnProgress = THREE.DefaultLoadingManager.onProgress;
@@ -134,11 +136,12 @@ const Preloader = ({ onComplete, ready }) => {
     };
 
     return () => {
+      cancelAnimationFrame(t);
       THREE.DefaultLoadingManager.onStart = origOnStart;
       THREE.DefaultLoadingManager.onProgress = origOnProgress;
       THREE.DefaultLoadingManager.onLoad = origOnLoad;
     };
-  }, []);
+  }, [isDone]);
 
   const { play } = useAudio();
   // Track audio handle to stop loop

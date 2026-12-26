@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useTexture } from '@react-three/drei';
@@ -9,6 +9,9 @@ import { CORRIDOR } from '../../../config/corridorPalette';
 // For now, we duplicate the values to avoid circular dependencies or complex imports if check is not rigorous.
 const WALL_X_OUTER = 3.5;
 const WALL_X_INNER = 1.7;
+const FLOOR_CENTER_WIDTH = 5;
+const FLOOR_SIDE_WIDTH = 1;
+const BASEBOARD_TILE_WIDTH = (1582 / 94) * 0.15;
 // Note: DOOR_Z_SPAN = 4 (from CorridorSegment)
 
 /**
@@ -105,9 +108,6 @@ const CorridorWalls = ({ zStart = 10, length = 80, doorPositions = [], zClip = 1
     const effectiveStart = Math.min(zStart, zClip);
     const effectiveLength = effectiveStart - (zStart - length);
     const zCenter = effectiveStart - effectiveLength / 2;
-
-    // If fully clipped, render nothing
-    if (effectiveLength <= 0) return null;
 
     // =============================================
     // REGULACJA PRZYCIĘCIA LISTWY PRZY DRZWIACH
@@ -263,6 +263,47 @@ const CorridorWalls = ({ zStart = 10, length = 80, doorPositions = [], zClip = 1
     const leftSegments = useMemo(() => generateWallSegments('left'), [effectiveStart, effectiveLength, doorPositions]);
     const rightSegments = useMemo(() => generateWallSegments('right'), [effectiveStart, effectiveLength, doorPositions]);
 
+    const [leftSideTexture, rightSideTexture] = useMemo(() => {
+        const fraction = FLOOR_SIDE_WIDTH / FLOOR_CENTER_WIDTH;
+        return [0, 1 - fraction].map(offset => {
+            const texture = floorTexture.clone();
+            texture.repeat.set(1, fraction);
+            texture.offset.set(0, offset);
+            texture.needsUpdate = true;
+            return texture;
+        });
+    }, [floorTexture]);
+
+    const fillers = useMemo(() => [...leftSegments, ...rightSegments]
+        .filter(segment => segment.type === 'filler')
+        .map(segment => {
+            const segTexture = wallTexture.clone();
+            segTexture.repeat.set(segment.width / 2, corridorHeight / 2);
+            segTexture.needsUpdate = true;
+
+            const bbTexture = baseboardTexture.clone();
+            bbTexture.wrapS = bbTexture.wrapT = THREE.RepeatWrapping;
+            bbTexture.rotation = 0;
+            bbTexture.offset.set(0, 0);
+            bbTexture.repeat.set(segment.width / BASEBOARD_TILE_WIDTH, 1);
+            bbTexture.needsUpdate = true;
+            return { segment, segTexture, bbTexture };
+        }), [leftSegments, rightSegments, wallTexture, baseboardTexture, corridorHeight]);
+
+    useEffect(() => () => {
+        leftSideTexture.dispose();
+        rightSideTexture.dispose();
+    }, [leftSideTexture, rightSideTexture]);
+
+    useEffect(() => () => {
+        fillers.forEach(({ segTexture, bbTexture }) => {
+            segTexture.dispose();
+            bbTexture.dispose();
+        });
+    }, [fillers]);
+
+    if (effectiveLength <= 0) return null;
+
     return (
         <group>
             {/* =============================================
@@ -280,23 +321,9 @@ const CorridorWalls = ({ zStart = 10, length = 80, doorPositions = [], zClip = 1
             {(() => {
                 // ===== REGULACJA KAFELKÓW PODŁOGI =====
                 const TILE_LENGTH = 10;          // Długość jednego kafelka wzdłuż korytarza
-                const CENTER_WIDTH = 5;          // Szerokość środkowego pasa (węższe deski = ładniej)
-                const SIDE_WIDTH = 1;            // Szerokość bocznych pasów po lewej i prawej
+                const CENTER_WIDTH = FLOOR_CENTER_WIDTH;
+                const SIDE_WIDTH = FLOOR_SIDE_WIDTH;
                 const FLOOR_START_OFFSET = 2;    // Offset startu (+ = dalej, - = bliżej kamery)
-
-                // Przycięte tekstury do bocznych pasów (ta sama skala co środek, nie rozciągnięte!)
-                // UV repeat = jaki ułamek tekstury pokazać (SIDE_WIDTH / CENTER_WIDTH)
-                const uvFraction = SIDE_WIDTH / CENTER_WIDTH; // np. 1/5 = 0.2 → 20% tekstury
-
-                const leftSideTexture = floorTexture.clone();
-                leftSideTexture.needsUpdate = true;
-                leftSideTexture.repeat.set(1, uvFraction);    // Pełna długość, przycięta szerokość
-                leftSideTexture.offset.set(0, 0);             // Lewa krawędź tekstury
-
-                const rightSideTexture = floorTexture.clone();
-                rightSideTexture.needsUpdate = true;
-                rightSideTexture.repeat.set(1, uvFraction);
-                rightSideTexture.offset.set(0, 1 - uvFraction); // Prawa krawędź tekstury
 
                 const tiles = [];
                 const floorY = -corridorHeight / 2;
@@ -413,24 +440,7 @@ const CorridorWalls = ({ zStart = 10, length = 80, doorPositions = [], zClip = 1
 
             {/* Render Wall Segments with texture */}
             {/* Skip 'connector' and 'door' segments - door segments are now handled by DoorSection */}
-            {[...leftSegments, ...rightSegments]
-                .filter(seg => seg.type === 'filler')
-                .map((seg, i) => {
-                    // Wall texture clone (same pattern for wall + baseboard)
-                    const segTexture = wallTexture.clone();
-                    segTexture.needsUpdate = true;
-                    segTexture.repeat.set(seg.width / 2, corridorHeight / 2);
-
-                    // Baseboard texture clone
-                    // Texture: 1582x94 px. Natural tile = (1582/94)*0.15 = 2.524 units wide
-                    const bbTexture = baseboardTexture.clone();
-                    bbTexture.needsUpdate = true;
-                    bbTexture.wrapS = bbTexture.wrapT = THREE.RepeatWrapping;
-                    bbTexture.rotation = 0; // CRITICAL: reset rotation (shared texture may have PI/2 from threshold)
-                    bbTexture.offset.set(0, 0);
-                    const NATURAL_TILE_W = (1582 / 94) * 0.15;
-                    bbTexture.repeat.set(seg.width / NATURAL_TILE_W, 1);
-
+            {fillers.map(({ segment: seg, segTexture, bbTexture }, i) => {
                     // =============================================
                     // PRZYCINANIE LISTWY PRZY DRZWIACH
                     // =============================================

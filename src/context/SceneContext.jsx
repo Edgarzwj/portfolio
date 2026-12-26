@@ -33,6 +33,7 @@ export const SceneProvider = ({ children }) => {
 
     const enterRoom = useCallback((roomId) => {
         setCurrentRoom(roomId);
+        setSceneLoadNotice(notice => notice === 'roomLoading' ? null : notice);
         setExitRequested(false); // Clear any pending exit request
         setOverlayContent(null); // Clear overlay on room change
 

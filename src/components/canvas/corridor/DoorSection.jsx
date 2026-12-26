@@ -382,6 +382,7 @@ const DoorSection = ({
 
     useEffect(() => {
         return () => {
+            roomReadyRef.current = false;
             if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
             if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
         };
@@ -393,10 +394,17 @@ const DoorSection = ({
         roomReadyRef.current = false;
         hovered.current = false;
         const saved = savedCameraState.current;
+        gsap.killTweensOf(camera.position);
         camera.position.set(saved.x, saved.y, saved.z);
         camera.rotation.set(saved.rotationX, saved.rotationY, saved.rotationZ);
-        if (doorRef.current) doorRef.current.rotation.y = 0;
-        if (handleRef.current) handleRef.current.rotation.z = 0;
+        if (doorRef.current) {
+            gsap.killTweensOf(doorRef.current.rotation);
+            doorRef.current.rotation.y = 0;
+        }
+        if (handleRef.current) {
+            gsap.killTweensOf(handleRef.current.rotation);
+            handleRef.current.rotation.z = 0;
+        }
         setShouldRenderRoom(false);
         setIsOpen(false);
         setIsInsideRoom(false);
@@ -598,12 +606,12 @@ const DoorSection = ({
 
                         // NO ROTATION needed - we are already looking perpendicular to corridor
                         // Just mark as inside
-                        setIsAnimating(false);
-                        setIsInsideRoom(true);
-
                         // Defer context update exactly 250ms to strictly avoid any
                         // stutter during the very last frames of the GSAP animation loop.
                         setTimeout(() => {
+                            if (!roomReadyRef.current) return;
+                            setIsAnimating(false);
+                            setIsInsideRoom(true);
                             enterRoom(doorId); // Use ID ('gallery') not label ('THE GALLERY')
                             onEnter?.();
 
@@ -628,10 +636,9 @@ const DoorSection = ({
         if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
 
         roomReadyRef.current = true;
-        setSceneLoadNotice(null);
-        // Use the current context state to decide if we should do a fast open
+        // Keep the entry locked until the camera arrives and enterRoom commits the destination.
         openDoor(isFastTeleport);
-    }, [openDoor, isFastTeleport, setSceneLoadNotice]);
+    }, [openDoor, isFastTeleport]);
 
     // Exit room function - TRUE REVERSE animation (like rewinding video)
     const exitRoom = useCallback(() => {
