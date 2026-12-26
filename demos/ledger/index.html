@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8FD9BE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>打工人小账本</title>
+<style>
+  :root{
+    --cream:#FBF7EE;
+    --cream-2:#F4EEDF;
+    --card:#FFFFFF;
+    --mint:#8FD9BE;
+    --mint-soft:#DCF3EA;
+    --mint-deep:#3FA98A;
+    --ink:#4A4742;
+    --ink-soft:#9A958B;
+    --pink:#F6C9C9;
+    --pink-deep:#E58A8A;
+    --red:#E57373;
+    --green:#5BB98C;
+    --yellow:#F4E2A1;
+    --line:#ECE4D4;
+    --shadow:0 6px 18px rgba(120,110,90,.10);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
+  button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;}
+  input,select,button,a{touch-action:manipulation;}
+  input,select{font-family:inherit;font-size:16px;}
+
+  /* ---------- 导航 ---------- */
+  .nav{
+    position:fixed;left:0;top:0;width:230px;height:100vh;
+    background:linear-gradient(180deg,var(--mint-soft),#fff);
+    border-right:2px dashed var(--line);
+    display:flex;flex-direction:column;
+    padding:22px 14px;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px;}
+  .brand .pig{width:46px;height:46px;flex:0 0 auto;}
+  .brand h1{font-size:19px;margin:0;color:var(--mint-deep);letter-spacing:.5px;}
+  .brand small{display:block;font-size:11px;color:var(--ink-soft);font-weight:400;}
+  .nav-btn{
+    display:flex;align-items:center;gap:12px;width:100%;
+    border:none;background:transparent;color:var(--ink);
+    padding:14px 14px;margin:4px 0;border-radius:14px;
+    font-size:16px;text-align:left;min-height:48px;transition:.15s;
+  }
+  .nav-btn svg{width:22px;height:22px;flex:0 0 auto;}
+  .nav-btn:hover{background:var(--mint-soft);}
+  .nav-btn.active{background:var(--mint);color:#fff;font-weight:600;box-shadow:var(--shadow);}
+  .nav-foot{margin-top:auto;font-size:11px;color:var(--ink-soft);padding:10px 8px;line-height:1.6;}
+
+  .main{margin-left:230px;padding:24px 28px 60px;max-width:1080px;}
+
+  /* ---------- 通用卡片 ---------- */
+  .card{
+    background:var(--card);border:2px dashed var(--line);
+    border-radius:var(--radius);padding:18px 18px;box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .card h2{font-size:17px;margin:0 0 14px;display:flex;align-items:center;gap:8px;color:var(--mint-deep);}
+  .card h2 svg{width:20px;height:20px;}
+  .row{display:flex;gap:14px;flex-wrap:wrap;}
+  .col{flex:1 1 220px;}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+
+  /* ---------- 今天要处理 ---------- */
+  .today{
+    background:linear-gradient(135deg,#FFF7E8,#FDEFE0);
+    border:2px solid #F6D9A8;border-radius:var(--radius);
+    padding:16px 18px;margin-bottom:18px;box-shadow:var(--shadow);
+  }
+  .today h2{margin:0 0 10px;color:#C98A2E;display:flex;align-items:center;gap:8px;}
+  .today h2 svg{width:22px;height:22px;flex:none;}
+  .task{
+    display:flex;align-items:center;gap:12px;background:#fff;
+    border-radius:12px;padding:10px 12px;margin:8px 0;border:1px solid #F1E2C4;
+  }
+  .task .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;}
+  .task.overdue .dot{background:var(--red);}
+  .task.soon .dot{background:var(--yellow);}
+  .task.info .dot{background:var(--mint);}
+  .task .txt{flex:1;font-size:14px;}
+  .task .txt b{color:var(--red);}
+  .task button{
+    border:none;background:var(--mint);color:#fff;border-radius:10px;
+    padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap;
+  }
+  .task button.ghost{background:#fff;color:var(--mint-deep);border:1px solid var(--mint);}
+
+  /* ---------- 本月账本 ---------- */
+  .brand h1{color:#365f50;}
+  .nav-btn.active{background:#336d59;color:white;}
+  #home .card,.today{border:1px solid #e1d9c9;box-shadow:0 4px 12px #56432108;}
+  #home .card h2,.today h2{color:#345e50;}
+  #home .hint,#home .life-sub,#home .hl,.nav-foot,.brand small{color:#67665b;}
+  #home .demo-flag,.demo-flag{color:#795820;}
+  .demo-flag:empty{display:none;}
+  .home-mast{display:flex;align-items:center;gap:8px;margin:0 2px 12px;color:#465c51;font-weight:700;}
+  .home-mast time{font-size:16px;font-variant-numeric:tabular-nums;}
+  .home-mast .demo-flag{margin:0;font-weight:500;}
+  .home-wordmark{display:none;}
+  .ledger-cover{
+    position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,38%);
+    align-items:center;padding:18px 5%;min-height:205px;border-radius:20px;border:1px solid #b8d2bc;
+    background:linear-gradient(100deg,#eff6df 0%,#e4f0db 47%,#d8ead6 100%);overflow:hidden;
+  }
+  .ledger-cover::after{content:"";pointer-events:none;position:absolute;inset:0 0 0 48%;z-index:-1;opacity:.55;
+    background-image:radial-gradient(#92b49b 1px,transparent 1px);background-size:12px 12px;
+    mask-image:linear-gradient(90deg,transparent,#000);}
+  .balance-copy{min-width:0;z-index:1;}
+  .balance-copy h2{margin:0;color:#42614d;font-size:15px;font-weight:650;}
+  .balance-value{font-size:clamp(34px,4.8vw,60px);font-weight:720;font-variant-numeric:tabular-nums;
+    line-height:1.14;letter-spacing:-.045em;color:#234a37;margin:3px 0 18px;overflow-wrap:anywhere;}
+  .entry-cta{display:inline-flex;align-items:center;gap:8px;border:1px solid #285240;border-radius:12px;
+    min-height:46px;padding:9px 20px;background:#315f49;color:white;font-size:16px;font-weight:650;
+    box-shadow:0 2px 0 #244e37;}
+  .entry-cta:hover{background:#244c3a;}
+  .entry-cta:focus-visible{outline:3px solid #a46d26;outline-offset:3px;}
+  .entry-cta svg{width:18px;height:18px;}
+  .ledger-mascot{display:block;width:100%;max-width:318px;margin:auto;overflow:visible;}
+  .home-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 20px;}
+  .stat{min-width:0;background:#fffdf8;border:1px solid #e2dcca;border-radius:14px;padding:13px 16px;}
+  .stat .l{font-size:13px;color:#626255;}
+  .stat .v{font-size:clamp(19px,2vw,26px);font-weight:670;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere;}
+  .stat .v.red{color:#964d44;}
+  .stat .v.green{color:#336d53;}
+  #home .today{background:#fffbf2;padding:17px 20px;}
+  #home .today h2{font-size:17px;color:#70532b;margin-bottom:8px;}
+  #home .task{border-color:#eee5d5;margin:6px 0;}
+  #home .task button{background:#397357;min-height:44px;}
+  #home .task .txt b{color:#984940;}
+  #home .life-num{color:#46674e;}
+  @media(max-width:880px){
+    .home-mast{margin-bottom:10px;}
+    .home-wordmark{display:inline-block;margin-right:auto;font-size:20px;color:#315a47;}
+    .home-mast time{font-size:13px;}
+  }
+  @media(max-width:580px){
+    .ledger-cover{grid-template-columns:minmax(0,1fr) 41%;min-height:164px;padding:18px 5%;}
+    .balance-value{font-size:clamp(28px,8.5vw,40px);margin-bottom:12px;}
+    .balance-copy h2{font-size:14px;}
+    .ledger-mascot{width:115%;max-width:none;margin-left:-6%;}
+    .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 15px;}
+    .stat{padding:10px 13px;}
+    .stat .v{font-size:20px;}
+    #home .today{padding:14px 12px;}
+  }
+
+  .demo-flag{display:inline-block;font-size:11px;color:#C98A2E;background:#FBEBCB;border:1px solid #F2D79A;border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:middle;}
+
+  /* ---------- 表单 ---------- */
+  label.fld{display:block;margin-bottom:12px;}
+  label.fld span{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:5px;}
+  .inp,.sel{
+    width:100%;border:2px solid var(--line);border-radius:12px;
+    padding:11px 12px;background:#fff;color:var(--ink);min-height:46px;
+  }
+  .inp:focus,.sel:focus{outline:none;border-color:var(--mint);}
+  .seg{display:flex;gap:8px;}
+  .seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px;min-height:46px;font-size:15px;color:var(--ink);}
+  .seg button.on-ex{background:var(--green);color:#fff;border-color:var(--green);font-weight:600;}
+  .seg button.on-in{background:var(--mint-deep);color:#fff;border-color:var(--mint-deep);font-weight:600;}
+  .btn{
+    border:none;background:var(--mint-deep);color:#fff;border-radius:14px;
+    padding:13px 18px;min-height:48px;font-size:16px;font-weight:600;width:100%;
+    box-shadow:var(--shadow);
+  }
+  .btn.mint{background:var(--mint);}
+  .btn.pink{background:var(--pink-deep);}
+  .btn.ghost{background:#fff;color:var(--mint-deep);border:2px solid var(--mint);}
+  .btn.soft{background:var(--mint-soft);color:var(--mint-deep);}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .btn-row .btn{width:auto;flex:1 1 140px;}
+
+  .hint{font-size:13px;color:var(--ink-soft);margin-top:6px;}
+  .work-conv{
+    margin-top:14px;background:var(--mint-soft);border-radius:14px;
+    padding:14px;text-align:center;font-size:15px;color:var(--mint-deep);
+    animation:pop .3s ease;
+  }
+  .work-conv b{font-size:22px;display:block;margin-top:4px;}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* ---------- 列表 ---------- */
+  .rec{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line);}
+  .rec:last-child{border-bottom:none;}
+  .rec .ic{width:38px;height:38px;border-radius:11px;background:var(--mint-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .rec .ic svg{width:20px;height:20px;color:var(--mint-deep);}
+  .rec .mid{flex:1;min-width:0;}
+  .rec .mid .t{font-size:15px;font-weight:600;}
+  .rec .mid .s{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rec .amt{font-weight:700;font-size:16px;white-space:nowrap;}
+  .rec .amt.ex{color:var(--red);}
+  .rec .amt.in{color:var(--green);}
+  .rec .del{border:none;background:#fff;color:var(--red);border:1px solid #F3C9C9;border-radius:10px;padding:6px 10px;min-height:38px;font-size:13px;}
+
+  .pill{display:inline-block;font-size:11px;background:var(--mint-soft);color:var(--mint-deep);border-radius:20px;padding:2px 9px;margin-right:6px;}
+
+  /* 进度条 */
+  .bar{height:14px;background:var(--cream-2);border-radius:20px;overflow:hidden;margin-top:8px;}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--mint-deep));border-radius:20px;}
+  .bar.yellow > i{background:linear-gradient(90deg,#F6E7A8,#E9C95F);}
+
+  /* 公式 */
+  .formula{background:var(--cream);border-radius:12px;padding:14px;font-size:14px;line-height:1.9;}
+  .formula .k{color:var(--ink-soft);}
+  .formula .num{color:var(--mint-deep);font-weight:700;}
+  .formula .big{font-size:20px;font-weight:700;color:var(--mint-deep);margin-top:8px;display:block;}
+
+  .scn{background:var(--cream);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .scn .top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .scn .top b{font-size:15px;color:var(--mint-deep);display:inline-flex;align-items:center;gap:7px;}
+  .scn-ic{width:19px;height:19px;flex:0 0 auto;}
+  .scn .res{font-size:14px;margin-top:8px;}
+  .scn .res .g{color:var(--green);font-weight:700;}
+  .scn .res .r{color:var(--red);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--mint-deep);height:30px;}
+
+  .banner{background:#FFF3D6;border:1px solid #F2D79A;color:#9A6B1E;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px;}
+
+  /* 预算 */
+  .bdg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);}
+  .bdg-row:last-child{border-bottom:none;}
+  .bdg-row .cn{font-size:14px;font-weight:600;width:60px;flex:0 0 auto;}
+  .bdg-row .track{flex:1;min-width:0;}
+  .bdg-row .amt{font-size:13px;white-space:nowrap;}
+  .bdg-row .amt.over{color:var(--red);font-weight:700;}
+  .bdg-row .amt.ok{color:var(--green);}
+  .bdg-row .amt.soon{color:#C9892E;font-weight:700;}
+  .bdg-inp{width:96px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;text-align:right;min-height:38px;}
+
+  /* 饼图 */
+  .pie-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+  .pie-legend{flex:1 1 200px;min-width:160px;}
+  .pie-leg{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;}
+  .pie-leg .sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto;}
+  .pie-leg .nm{flex:1;}
+  .pie-leg .vl{font-weight:600;}
+
+  /* 列表操作 */
+  .acts{display:flex;gap:6px;flex:0 0 auto;}
+  .acts .del{min-width:34px;padding:6px 8px;}
+
+  .rec-totals{display:flex;flex-wrap:wrap;gap:6px 20px;padding:10px 0;font-size:14px;font-variant-numeric:tabular-nums;}
+  .rec-totals b{margin-left:4px;}
+  .rec-calendar{margin:8px 0 12px;}
+  .rec-calendar summary{cursor:pointer;font-weight:600;padding:8px 0;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:560px;margin:8px 0;}
+  .cal-head,.cal-day{text-align:center;font-size:13px;}
+  .cal-head{color:#656158;}
+  .cal-day{position:relative;min-height:44px;padding:6px 0 13px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);}
+  .cal-day:disabled{border-color:transparent;color:#77736c;cursor:default;}
+  .cal-day[aria-pressed=true]{outline:2px solid #24765d;outline-offset:-2px;background:var(--mint-soft);}
+  .cal-dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:3px;}
+  .cal-dot{display:inline-block;width:7px;height:7px;vertical-align:middle;border-radius:50%;}
+  .cal-dot.income{background:#26705b;}.cal-dot.expense{background:#ac474b;}
+
+  /* 弹窗 */
+  .modal{position:fixed;inset:0;background:rgba(74,71,66,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;}
+  .modal-box{background:#fff;border-radius:var(--radius);padding:20px;width:100%;max-width:420px;max-height:88vh;overflow:auto;box-shadow:var(--shadow);}
+  .modal-box h3{margin:0 0 14px;color:var(--mint-deep);font-size:18px;}
+  .modal-box .btn-row{margin-top:14px;}
+
+  /* 消费折合工时 */
+  .life-num{font-size:30px;font-weight:800;color:var(--red);line-height:1.1;margin-top:4px;}
+  .life-sub{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.75;}
+  .life-sub b{color:var(--ink);}
+
+  .hidden{display:none !important;}
+  .sec-title{font-size:13px;color:var(--ink-soft);margin:4px 0 10px;font-weight:600;letter-spacing:.5px;}
+
+  /* Offer 对比 */
+  .offer-head h2,.offer-result h2{color:var(--ink);font-size:22px;margin:0 0 6px;}
+  .offer-head p,.offer-guide{font-size:14px;color:#68645d;margin:6px 0 14px;}
+  .offer-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .offer-actions .btn{width:auto;}
+  #offer .btn:not(.ghost):not(.soft){background:#327762;}
+  #offer .btn.ghost,#offer .btn.soft{color:#28664f;}
+  .offer-grid{display:grid;grid-template-columns:minmax(110px,1.25fr) repeat(2,minmax(0,1fr));align-items:center;gap:8px 12px;}
+  .offer-grid .offer-col{font-weight:700;text-align:center;color:#28664f;}
+  .offer-group{grid-column:1/-1;margin:12px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:14px;}
+  .offer-grid .inp{min-width:0;font-variant-numeric:tabular-nums;}
+  #offer [aria-invalid="true"]{border-color:#ac4747;}
+  .offer-label{font-size:14px;}
+  .offer-error{color:#922f37;}
+  .offer-error:empty,.offer-status:empty{display:none;}
+  .offer-status{font-size:14px;color:#365d4f;margin:8px 0 0;}
+  .offer-result{border-style:solid;}
+  .offer-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;}
+  .offer-summary>div{flex:1 1 170px;padding:12px 14px;border-radius:12px;background:var(--mint-soft);}
+  .offer-summary>div+div{background:#f9f0dd;}
+  .offer-summary span{display:block;font-size:13px;}
+  .offer-summary strong{font-size:22px;font-variant-numeric:tabular-nums;}
+  .offer-break{font-size:15px;margin:16px 0;}
+  .offer-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
+  .offer-table th,.offer-table td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);}
+  .offer-table th:first-child{text-align:left;}
+  .offer-table tbody th{font-weight:500;}
+  .offer-result summary{cursor:pointer;padding:12px 0;min-height:44px;font-weight:600;}
+  #offer :focus-visible{outline:3px solid #26765b;outline-offset:2px;}
+  @media(max-width:550px){
+    .offer-grid{grid-template-columns:minmax(82px,1.25fr) repeat(2,minmax(0,1fr));gap:8px 5px;}
+    .offer-grid .inp{padding:8px 6px;}
+    .offer-label,.offer-table{font-size:13px;}
+    .offer-actions .btn{flex:1 1 auto;}
+    .offer-table th,.offer-table td{padding:7px 2px;overflow-wrap:anywhere;}
+  }
+
+  /* ---------- 移动端底部Tab ---------- */
+  @media (max-width:880px){
+    .nav{
+      top:auto;bottom:0;left:0;width:100%;height:auto;
+      flex-direction:row;padding:6px 4px;
+      border-right:none;border-top:2px dashed var(--line);
+      background:linear-gradient(0deg,var(--mint-soft),#fff);
+      padding-bottom:calc(6px + env(safe-area-inset-bottom));
+    }
+    .brand,.nav-foot{display:none;}
+    .nav-btn{flex:1;flex-direction:column;gap:3px;padding:8px 4px;margin:0;font-size:11px;border-radius:12px;justify-content:center;}
+    .nav-btn svg{width:24px;height:24px;}
+    .main{margin-left:0;padding:18px 16px calc(86px + env(safe-area-inset-bottom));}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 导航 ============ -->
+<aside class="nav">
+  <div class="brand">
+    <svg class="pig" viewBox="0 0 54 54" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="52" height="52" rx="16" fill="#e5f3e6"/>
+      <g stroke="#355e50" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 24c-3-5-3-9-1-11 4-1 8 1 11 4 4-1 8-1 12 0 3-4 7-6 10-5 1 4 0 8-2 12 4 5 4 12 0 16-6 7-23 9-30 1-4-5-4-12 0-17Z" fill="#a7d8ba"/>
+        <path d="M13 18l4 2m23-3-4 3" stroke="#f5b7ab" stroke-width="3"/>
+        <path d="M16 29q2-3 4-1m15-1q2-2 4 1"/>
+        <ellipse cx="28" cy="35" rx="8.5" ry="5.5" fill="#efb4a5"/>
+        <path d="M25 34v2m6-2v2"/>
+      </g>
+    </svg>
+    <div>
+      <h1>打工人小账本</h1>
+      <small>离线 · 本地保存</small>
+    </div>
+  </div>
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>首页
+  </button>
+  <button class="nav-btn" data-tab="book" onclick="switchTab('book')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2z"/><path d="M5 4v16"/><path d="M9 8h6M9 12h6"/></svg>记账
+  </button>
+  <button class="nav-btn" data-tab="hourly" onclick="switchTab('hourly')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>时薪
+  </button>
+  <button class="nav-btn" data-tab="offer" onclick="switchTab('offer')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h14m-4-4 4 4-4 4M21 17H7m4-4-4 4 4 4"/></svg>Offer 对比
+  </button>
+  <button class="nav-btn" data-tab="data" onclick="switchTab('data')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>数据
+  </button>
+  <div class="nav-foot">数据仅存于本机浏览器<br>记得常备份～</div>
+</aside>
+
+<!-- ============ 主体 ============ -->
+<main class="main">
+  <!-- ===== 首页 ===== -->
+  <section id="home">
+    <div class="home-mast">
+      <span class="home-wordmark">打工人小账本</span>
+      <time id="homeMonth"></time>
+      <span class="demo-flag" id="homeDemo"></span>
+    </div>
+    <div class="ledger-cover">
+      <div class="balance-copy">
+        <h2>本月净结余</h2>
+        <div class="balance-value" id="netMonth">¥0</div>
+        <button class="entry-cta" onclick="startLedgerEntry()"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>记一笔</button>
+      </div>
+      <svg class="ledger-mascot" viewBox="0 0 300 190" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="pigBody" x1="98" y1="61" x2="167" y2="167" gradientUnits="userSpaceOnUse"><stop stop-color="#def3cb"/><stop offset=".53" stop-color="#b1dfb9"/><stop offset="1" stop-color="#83c4a8"/></linearGradient>
+          <linearGradient id="pigCoin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff4aa"/><stop offset="1" stop-color="#f4be57"/></linearGradient>
+        </defs>
+        <ellipse cx="157" cy="166" rx="109" ry="8" fill="#92bd9f" opacity=".38"/>
+        <g stroke-linejoin="round" stroke-linecap="round">
+          <g stroke="#496553" stroke-width="2.8">
+            <path d="M82 119c-20 0-27-17-19-22 7-5 12 3 5 7-7 4-17 0-18-7" />
+            <path d="M137 139q5 14 5 19 3 4 10 2l3-18m50-10 3 16q4 5 10 2l3-16" fill="#78ad90"/>
+            <path d="M172 75q8-26 20-29 5 10-2 31" fill="#90c7a8"/>
+            <path d="M81 112C79 85 101 67 134 63c20-3 39-1 57 5 8-7 17-13 28-14 4 7 1 18-4 26 12 8 19 21 18 35 0 18-16 30-34 34l-2 13c0 3-11 5-14 1l-3-10q-26 6-51 0l-6 11c-3 4-11 2-12-1l1-16c-18-8-29-19-31-35Z" fill="url(#pigBody)"/>
+            <path d="M193 73q10-13 20-15-4 8-7 15" fill="#e7b8ab" stroke-width="1.8"/>
+            <path d="M195 115c4 5 9 6 14 3" stroke-width="2.3"/>
+            <path d="M182 101q4-5 8-1m21-2q3-3 6 0" stroke-width="3.5"/>
+            <ellipse cx="213" cy="111" rx="17" ry="12" transform="rotate(-5 213 111)" fill="#f0b6a5"/>
+            <path d="m209 108-.5 5m8-6-.5 5" stroke="#815f55"/>
+            <path d="M136 74q12-2 22 0" stroke-width="4"/>
+          </g>
+          <path d="M99 91c7-10 16-15 26-18" stroke="#f3fae4" stroke-width="5"/>
+          <path d="M91 109q0-5 2-9" stroke="#e2f2d2" stroke-width="3"/>
+          <ellipse cx="184" cy="112" rx="9" ry="4.5" fill="#ebb5a5" opacity=".85"/>
+          <path d="M102 126l4-3m0 6 4-3m-1 6 4-3" stroke="#77ac8f" stroke-width="1.6"/>
+          <g transform="rotate(-14 144 36)" stroke="#86683f">
+            <ellipse cx="147" cy="37" rx="17" ry="21" fill="#dfa34e" stroke-width="2"/>
+            <ellipse cx="143" cy="35" rx="16.5" ry="20" fill="url(#pigCoin)" stroke-width="2.2"/>
+            <ellipse cx="143" cy="35" rx="12.5" ry="15.4" stroke="#bd9049" stroke-width="1.4"/>
+            <path d="m137 27 6 8 6-8m-6 8v9m-5-9h10m-9 4h8" stroke-width="1.8"/>
+          </g>
+          <path d="m137 60 0 4m9-5 0 5m-22-33-7-4m44-5 4-6" stroke="#819b78" stroke-width="1.7"/>
+          <g transform="rotate(-5 241 157)" stroke="#957449" stroke-width="1.6">
+            <path d="M226 156h33v5c-3 5-30 6-33 0Z" fill="#e7ba6a"/><ellipse cx="242.5" cy="156" rx="16.5" ry="4" fill="#fee4a0"/>
+            <path d="M226 150h33v5c-3 5-30 6-33 0Z" fill="#e7ba6a"/><ellipse cx="242.5" cy="150" rx="16.5" ry="4" fill="#ffe8a7"/>
+            <path d="M229 144h32v5c-2 4-29 5-32 0Z" fill="#e7ba6a"/><ellipse cx="245" cy="144" rx="16" ry="4" fill="#ffe8a7"/>
+            <path d="m237 153 0 3m15-2 0 2m-18 4 0 3m11-4 0 3" stroke-width="1"/>
+          </g>
+          <path d="m67 56 2.5 5.5L75 64l-5.5 2.5L67 72l-2.5-5.5L59 64l5.5-2.5ZM250 85l1.8 4.2L256 91l-4.2 1.8L250 97l-1.8-4.2L244 91l4.2-1.8Z" fill="#ffedaa" stroke="#829671" stroke-width="1.3"/>
+          <path d="m53 159-13 1m41 7-11 1m184 2 17-2" stroke="#99b89b" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="home-metrics">
+      <div class="stat"><div class="l">本月收入</div><div class="v green" id="incMonth">¥0</div></div>
+      <div class="stat"><div class="l">本月固定支出</div><div class="v red" id="fixMonth">¥0</div></div>
+      <div class="stat"><div class="l">本月弹性支出</div><div class="v red" id="flexMonth">¥0</div></div>
+      <div class="stat"><div class="l">真实时薪</div><div class="v" id="hwHome">¥0</div></div>
+    </div>
+
+    <div class="today">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 15v-4a6 6 0 0 1 12 0v4l2 3H4l2-3Zm4 6h4M12 3v2"/></svg>
+        账单与预算提醒
+      </h2>
+      <div id="todayList"></div>
+    </div>
+    <div id="banner30" class="banner hidden">账本已积累 30 条记录，可在「数据」页导出备份。</div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 109.4 8.1"/><path d="M12 3v9l6 3.5"/></svg>
+        本月消费折合工时
+        <span class="demo-flag" id="lifeDemo"></span>
+      </h2>
+      <div id="lifeBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-5 3 3 5-7"/></svg>
+        存款曲线
+        <span class="demo-flag" id="curveDemo"></span>
+      </h2>
+      <div id="curve"></div>
+      <div class="hint" id="curveNote"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 8-6-4-6 4 2-8-6-4h7z"/></svg>
+        最近记录
+      </h2>
+      <div id="recent4"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn soft" onclick="switchTab('book'); $('recList').scrollIntoView({block:'center'})">查看全部记录</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 109.4 8.1"/><path d="M12 3v9l6 3.5"/></svg>
+        本月已记流水中的支出分类
+      </h2>
+      <div id="pie"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 3v18"/></svg>
+        本月分类预算
+        <span class="demo-flag" id="budgetDemo"></span>
+      </h2>
+      <div id="budgetHome"></div>
+    </div>
+
+    <div class="row">
+      <div class="col card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          自由基金目标
+        </h2>
+        <div class="hl" id="freeTxt"></div>
+        <div class="bar"><i id="freeBar" style="width:0%"></i></div>
+      </div>
+      <div class="col card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/></svg>
+          安全垫
+        </h2>
+        <div class="hl" id="safeTxt"></div>
+        <div class="bar yellow"><i id="safeBar" style="width:0%"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 记账 ===== -->
+  <section id="book" class="hidden">
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        10 秒记账
+      </h2>
+      <div class="seg" id="typeSeg">
+        <button class="on-ex" data-t="expense" onclick="setType('expense')">支出</button>
+        <button data-t="income" onclick="setType('income')">收入</button>
+      </div>
+      <label class="fld" style="margin-top:12px"><span>金额（¥）</span>
+        <input class="inp" id="amt" type="number" inputmode="decimal" placeholder="0.00" min="0" step="0.01">
+      </label>
+      <label class="fld"><span>分类</span>
+        <select class="sel" id="cat"></select>
+      </label>
+      <label class="fld"><span>备注（可选）</span>
+        <input class="inp" id="note" type="text" placeholder="例如：午饭 / 地铁">
+      </label>
+      <label class="fld"><span>日期</span>
+        <input class="inp" id="rdate" type="date">
+      </label>
+      <button class="btn" onclick="saveRecord()">保存并换算工作时间</button>
+      <div id="workConv"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        全部记录
+        <span class="demo-flag" id="recDemo"></span>
+      </h2>
+      <div class="row">
+        <div class="col">
+          <label class="fld"><span>筛选月份</span><input class="inp" id="filterMonth" type="month" onchange="renderRecords()"></label>
+        </div>
+        <div class="col">
+          <label class="fld"><span>类型</span>
+            <select class="sel" id="filterType" onchange="renderRecords()">
+              <option value="all">全部</option><option value="expense">支出</option><option value="income">收入</option>
+            </select>
+          </label>
+        </div>
+        <div class="col">
+          <label class="fld"><span>分类</span>
+            <select class="sel" id="filterCat" onchange="renderRecords()">
+              <option value="all">全部</option>
+            </select>
+          </label>
+        </div>
+        <div class="col">
+          <label class="fld"><span>关键词（备注/分类）</span>
+            <input class="inp" id="filterKw" type="text" placeholder="如：午饭" oninput="renderRecords()">
+          </label>
+        </div>
+      </div>
+      <details class="rec-calendar" id="recCalendar">
+        <summary>按日查看</summary>
+        <div class="hint"><i class="cal-dot income"></i> 收入　<i class="cal-dot expense"></i> 支出。点选有记录的日期可查看当天明细。</div>
+        <div class="cal-grid" id="calendarDays" role="group" aria-label="所选月份的记账日期"></div>
+        <button class="btn soft hidden" id="clearDay" type="button" onclick="selectLedgerDay('')">显示整月</button>
+      </details>
+      <div class="rec-totals" id="recordTotals" aria-live="polite"></div>
+      <div id="recList"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+        月度固定支出（账单）
+      </h2>
+      <div class="hint">固定账单从添加当月开始自动计入净结余，无需重复记流水。停用保留过往月份，本月已标记支付的账单仍计入本月。</div>
+      <div id="fixedList"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="col"><input class="inp" id="fxName" type="text" placeholder="名称，如 房租"></div>
+        <div class="col"><input class="inp" id="fxAmt" type="number" inputmode="decimal" placeholder="金额 ¥" min="0" step="0.01"></div>
+        <div class="col"><input class="inp" id="fxDay" type="number" placeholder="付款日(1-28)" min="1" max="28"></div>
+      </div>
+      <button class="btn mint" style="margin-top:10px" onclick="addFixed()">添加固定支出</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 109.4 8.1"/><path d="M12 3v9l6 3.5"/></svg>
+        分类预算设置
+      </h2>
+      <div class="hint">预算按手记支出流水的分类统计，固定账单单独核算。达到上限的 80% 时，首页会提醒。留空表示不限。</div>
+      <div id="budgetSet"></div>
+      <button class="btn mint" style="margin-top:12px" onclick="saveBudgets()">保存预算</button>
+    </div>
+  </section>
+
+  <!-- ===== 时薪 ===== -->
+  <section id="hourly" class="hidden">
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        真实时薪计算器
+      </h2>
+      <div class="row">
+        <div class="col"><label class="fld"><span>到手月薪（¥）</span><input class="inp" id="s_salary" type="number" min="0"></label></div>
+        <div class="col"><label class="fld"><span>发薪月数</span><input class="inp" id="s_pay" type="number" min="0" step="1"></label></div>
+      </div>
+      <div class="row">
+        <div class="col"><label class="fld"><span>每月工作成本（¥）</span><input class="inp" id="s_cost" type="number" min="0"></label></div>
+        <div class="col"><label class="fld"><span>每月工作天数</span><input class="inp" id="s_days" type="number" min="0" step="1"></label></div>
+      </div>
+      <div class="row">
+        <div class="col"><label class="fld"><span>每天在场时间（小时）</span><input class="inp" id="s_site" type="number" min="0" step="0.5"></label></div>
+        <div class="col"><label class="fld"><span>每天通勤（分钟，往返）</span><input class="inp" id="s_comm" type="number" min="0" step="5"></label></div>
+        <div class="col"><label class="fld"><span>每天加班（小时）</span><input class="inp" id="s_ot" type="number" min="0" step="0.5"></label></div>
+      </div>
+      <button class="btn" onclick="saveSettings()">保存设置</button>
+
+      <div class="formula" id="formulaBox" style="margin-top:16px"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-5 3 3 5-7"/></svg>
+        情景模拟：通勤 / 加班 / 涨薪
+      </h2>
+
+      <div class="scn">
+        <div class="top"><b><svg class="scn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 17l-2 4M15 17l2 4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>通勤优化</b><span class="hint" id="sc1v"></span></div>
+        <input type="range" id="sc1" min="-60" max="0" step="5" value="-30" oninput="sim()">
+        <div class="res" id="sc1r"></div>
+      </div>
+
+      <div class="scn">
+        <div class="top"><b><svg class="scn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>减少加班</b><span class="hint" id="sc2v"></span></div>
+        <input type="range" id="sc2" min="-3" max="0" step="0.5" value="-1" oninput="sim()">
+        <div class="res" id="sc2r"></div>
+      </div>
+
+      <div class="scn">
+        <div class="top"><b><svg class="scn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h7v7"/></svg>涨薪</b><span class="hint" id="sc3v"></span></div>
+        <input type="range" id="sc3" min="0" max="30" step="1" value="10" oninput="sim()">
+        <div class="res" id="sc3r"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Offer 对比 ===== -->
+  <section id="offer" class="hidden" aria-labelledby="offerTitle">
+    <div class="card offer-head">
+      <h2 id="offerTitle">比较两份工作机会</h2>
+      <p>换一份工作，每个月能多留多少钱，又要多投入多少时间？把两份 offer 的税后收入和工作安排填在一起算。</p>
+      <div class="offer-actions">
+        <button type="button" class="btn soft" onclick="previewOfferExample()">填入虚构样例并查看结果</button>
+        <button type="button" class="btn ghost" onclick="useHourlyProfile()">将时薪设置带入工作 A</button>
+      </div>
+    </div>
+    <form class="card" id="offerForm" onsubmit="submitOfferComparison(event)" oninput="offerEdited(event)" novalidate>
+      <h2>收入与工作安排</h2>
+      <div class="offer-grid" id="offerFields"></div>
+      <p class="offer-guide">每月工作日包含居家办公日，通勤只算实际往返的天数。发薪月数只计保证发放的部分，工作支出填扣除报销后自己多花的钱。</p>
+      <p class="offer-error" id="offerError" role="alert"></p>
+      <div class="offer-actions"><button class="btn" type="submit">计算对比</button></div>
+      <p class="offer-status" id="offerInputStatus" role="status"></p>
+    </form>
+    <div class="card offer-result hidden" id="offerResult" aria-labelledby="offerResultTitle">
+      <h2 id="offerResultTitle" tabindex="-1">从工作 A 换到工作 B</h2>
+      <div class="offer-summary">
+        <div><span>全年摊算 · 每月扣成本收入</span><strong id="offerMoneyChange"></strong></div>
+        <div><span>每月工作、加班和通勤</span><strong id="offerTimeChange"></strong></div>
+      </div>
+      <p class="offer-break" id="offerBreakEven"></p>
+      <table class="offer-table" aria-label="两份工作逐项对比">
+        <thead><tr><th scope="col">比较项</th><th scope="col">工作 A</th><th scope="col">工作 B</th><th scope="col">B − A</th></tr></thead>
+        <tbody id="offerTableRows"></tbody>
+      </table>
+      <details><summary>查看计算过程</summary><div id="offerFormulas" class="formula"></div></details>
+      <div class="offer-actions"><button type="button" class="btn ghost" onclick="saveOfferComparison()">保存这次比较到本机</button></div>
+      <p class="offer-status" id="offerSaveStatus" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ===== 数据 ===== -->
+  <section id="data" class="hidden">
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 21h16"/></svg>
+        数据备份与清理
+      </h2>
+      <div class="btn-row">
+        <button class="btn mint" onclick="exportJSON()">导出 JSON 备份</button>
+        <button class="btn soft" onclick="document.getElementById('imp').click()">导入恢复</button>
+        <button class="btn ghost" onclick="exportCSV()">导出 CSV</button>
+      </div>
+      <input type="file" id="imp" accept="application/json,.json" class="hidden" onchange="importJSON(event)">
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn pink" onclick="clearDemo()">安全清理示例数据</button>
+        <button class="btn ghost" onclick="clearAll()">清空全部数据</button>
+      </div>
+      <div class="hint">提示：导入会覆盖当前数据，建议先导出备份。示例数据已用标记区分，可单独清理。</div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        自由基金 & 安全垫设置
+      </h2>
+      <div class="row">
+        <div class="col"><label class="fld"><span>自由基金目标（¥）</span><input class="inp" id="f_target" type="number" min="0"></label></div>
+        <div class="col"><label class="fld"><span>当前已攒（¥）</span><input class="inp" id="f_cur" type="number" min="0"></label></div>
+        <div class="col"><label class="fld"><span>安全垫月数</span><input class="inp" id="f_safe" type="number" min="0" step="1"></label></div>
+      </div>
+      <button class="btn" onclick="saveFreedom()">保存</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 编辑记录弹窗 ============ -->
+<div id="editModal" class="modal hidden" onclick="if(event.target===this)closeEdit()">
+  <div class="modal-box">
+    <h3>编辑记录</h3>
+    <input type="hidden" id="eId">
+    <div class="seg" id="eTypeSeg">
+      <button class="on-ex" data-t="expense" onclick="setEType('expense')">支出</button>
+      <button data-t="income" onclick="setEType('income')">收入</button>
+    </div>
+    <label class="fld" style="margin-top:12px"><span>金额（¥）</span>
+      <input class="inp" id="eAmt" type="number" inputmode="decimal" placeholder="0.00" min="0" step="0.01">
+    </label>
+    <label class="fld"><span>分类</span><select class="sel" id="eCat"></select></label>
+    <label class="fld"><span>备注</span><input class="inp" id="eNote" type="text" placeholder="备注"></label>
+    <label class="fld"><span>日期</span><input class="inp" id="eDate" type="date"></label>
+    <div class="btn-row">
+      <button class="btn" onclick="saveEdit()">保存</button>
+      <button class="btn ghost" onclick="closeEdit()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 工具 ===================== */
+const PREFIX="wb_ledger_";
+const $=id=>document.getElementById(id);
+const fmtYM=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+const fmtDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2});
+function ledgerId(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');}
+function escapeText(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function positiveMoney(n){return Number.isFinite(n)&&n>0&&Number.isSafeInteger(Math.round(n*100))&&Number(n.toFixed(2))===n;}
+function validDate(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&fmtDate(new Date(s+'T12:00:00'))===s;}
+
+/* 分类图标集 */
+const ICONS={
+  '工资':'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  '奖金':'<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
+  '兼职':'<path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2M9 11h6"/>',
+  '其他收入':'<path d="M12 3v18M5 10l7-7 7 7"/>',
+  '餐饮':'<path d="M6 3v8M9 3v8M7.5 11v10M16 3c-2 0-3 2-3 5s1 4 3 4v9"/>',
+  '交通':'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 17l3-9h6l3 9"/>',
+  '购物':'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 016 0"/>',
+  '房租':'<path d="M4 11l8-6 8 6M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+  '娱乐':'<circle cx="12" cy="12" r="8"/><path d="M9 9l6 3-6 3z" fill="currentColor" stroke="none"/>',
+  '医疗':'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/>',
+  '教育':'<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c0 1 2 2 5 2s5-1 5-2v-5"/>',
+  '其他':'<circle cx="12" cy="12" r="8"/><path d="M12 8v4M12 15h.01"/>'
+};
+const CAT_ICON=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ICONS[k]||ICONS['其他']}</svg>`;
+const EX_CATS=['餐饮','交通','购物','房租','娱乐','医疗','教育','其他'];
+const IN_CATS=['工资','奖金','兼职','其他收入'];
+
+/* ===================== 状态 ===================== */
+const baseSettings={salary:0,payMonths:12,workCost:0,workdays:22,onSite:8,commute:0,overtime:0};
+const baseFreedom={target:0,current:0,safetyMonths:6};
+function blankLedger(){return {records:[],fixed:[],settings:{...baseSettings},freedom:{...baseFreedom},budgets:{},budgetDemo:false,seeded:true,offerComparison:null};}
+let S=blankLedger();
+let savedLedger=null;
+let recoveryMessage='';
+const oldFields=['records','fixed','settings','freedom','budgets','budgetDemo','seeded'];
+function loadAll(){
+  const stored=localStorage.getItem(PREFIX+'state');
+  if(stored!==null){savedLedger=stored;S=normalizeLedger(JSON.parse(stored));return;}
+  if(oldFields.some(k=>localStorage.getItem(PREFIX+k)!==null)){
+    const old=Object.fromEntries(oldFields.filter(k=>localStorage.getItem(PREFIX+k)!==null).map(k=>[k,JSON.parse(localStorage.getItem(PREFIX+k))]));
+    S=normalizeLedger({...blankLedger(),...old});
+    persist();
+    oldFields.forEach(k=>localStorage.removeItem(PREFIX+k));
+    return;
+  }
+  seedDemo();
+}
+function persist(replaceUnreadable=false){
+  try{
+    if(recoveryMessage&&!replaceUnreadable)throw new Error('请在「数据」页导出原始数据，或恢复有效备份。');
+    if(localStorage.getItem(PREFIX+'state')!==savedLedger)throw new Error('另一个标签页已修改账本，请刷新页面。');
+    const json=JSON.stringify(S);
+    localStorage.setItem(PREFIX+'state',json);savedLedger=json;recoveryMessage='';
+  }catch(err){
+    S=savedLedger!==null&&!recoveryMessage?normalizeLedger(JSON.parse(savedLedger)):blankLedger();
+    alert('本次修改未保存。'+err.message);
+    throw err;
+  }
+}
+
+/* ===================== 演示数据 ===================== */
+function seedDemo(){
+  const now=new Date();
+  const settings={salary:12000,payMonths:12,workCost:1500,workdays:22,onSite:9,commute:60,overtime:1};
+  const mk=(date,type,cat,amt,note)=>({id:'d'+Math.random().toString(36).slice(2,9),date,type,cat,amount:amt,note:note||'',isDemo:true,work:type==='expense'?Math.round(amt/hourlyOf(settings)*60):0});
+  const recs=[];
+  // 过去3个完整月 + 本月部分（≤今天）
+  for(let i=3;i>=1;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const ym=d.getFullYear(), mo=d.getMonth();
+    recs.push(mk(fmtDate(new Date(ym,mo,10)),'income','工资',12000,'月薪'));
+    recs.push(mk(fmtDate(new Date(ym,mo,5)),'expense','餐饮',75,'午饭'));
+    recs.push(mk(fmtDate(new Date(ym,mo,15)),'expense','餐饮',90,'聚餐'));
+    recs.push(mk(fmtDate(new Date(ym,mo,8)),'expense','交通',200,'地铁月票'));
+    recs.push(mk(fmtDate(new Date(ym,mo,18)),'expense','购物',400,'衣服'));
+    recs.push(mk(fmtDate(new Date(ym,mo,22)),'expense','娱乐',300,'电影'));
+  }
+  const cm=now.getMonth(), cy=now.getFullYear(), td=now.getDate();
+  const addIf=(day,type,cat,amt,note)=>{if(day<=td) recs.push(mk(fmtDate(new Date(cy,cm,day)),type,cat,amt,note));};
+  addIf(1,'expense','餐饮',65,'早餐月');
+  addIf(2,'expense','医疗',120,'感冒药');
+  addIf(3,'expense','交通',30,'打车');
+  addIf(5,'expense','购物',200,'日用品');
+  addIf(10,'income','工资',12000,'月薪');
+  S.records=recs;
+  S.fixed=[
+    {id:'f1',name:'房租',amount:2500,dueDay:1,lastPaid:'',isDemo:true},
+    {id:'f2',name:'水电燃气',amount:200,dueDay:10,lastPaid:'',isDemo:true},
+    {id:'f3',name:'保险',amount:300,dueDay:15,lastPaid:'',isDemo:true},
+    {id:'f4',name:'宽带网费',amount:100,dueDay:20,lastPaid:'',isDemo:true}
+  ];
+  S.fixed.forEach(f=>{f.startMonth=fmtYM(new Date(cy,cm-3,1));});
+  S.settings={...settings,isDemo:true};
+  S.freedom={target:50000,current:8000,safetyMonths:6,isDemo:true};
+  S.budgets={'餐饮':800,'交通':300,'购物':1000,'娱乐':500,'医疗':300,'教育':400,'房租':3000,'其他':500};
+  S.budgetDemo=true;
+  S.seeded=true;
+  persist();
+}
+
+/* ===================== 时薪计算 ===================== */
+function hourlyOf(s){
+  const annualTake=s.salary*s.payMonths;
+  const annualCost=s.workCost*12;
+  const annualNet=annualTake-annualCost;
+  const days=s.workdays*12;
+  const hours=(s.onSite+s.overtime)*days;
+  const commuteMin=s.commute*days;
+  const totalHours=hours+commuteMin/60;
+  return totalHours>0?annualNet/totalHours:0;
+}
+function realHourly(){return hourlyOf(S.settings||{salary:0,payMonths:12,workCost:0,workdays:22,onSite:9,commute:60,overtime:1});}
+function workMinutes(amount,type){const hourly=realHourly();return type==='expense'&&hourly>0?Math.round(amount/hourly*60):null;}
+function fixedActiveInMonth(f,ym){return (!f.startMonth||f.startMonth<=ym)&&(!f.endMonth||ym<f.endMonth);}
+function monthlyFixed(ym){return S.fixed.filter(f=>fixedActiveInMonth(f,ym)).reduce((sum,f)=>sum+f.amount,0);}
+
+/* ===================== 渲染：导航 ===================== */
+function switchTab(t){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  ['home','book','hourly','offer','data'].forEach(s=>$(s).classList.toggle('hidden',s!==t));
+  if(t==='home')renderHome();
+  if(t==='book'){fillCat();fillFilterCat();renderRecords();renderFixed();renderBudgetSet();}
+  if(t==='hourly'){fillSettings();renderFormula();sim();}
+  if(t==='offer')openOfferView();
+  if(t==='data')fillFreedom();
+}
+
+/* ===================== 渲染：首页 ===================== */
+function renderHome(){
+  const now=new Date(), ym=fmtYM(now);
+  $('homeMonth').dateTime=ym;
+  $('homeMonth').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月';
+  const recMonth=S.records.filter(r=>r.date.startsWith(ym));
+  const inc=recMonth.filter(r=>r.type==='income').reduce((a,b)=>a+b.amount,0);
+  const flex=recMonth.filter(r=>r.type==='expense').reduce((a,b)=>a+b.amount,0);
+  const fix=monthlyFixed(ym);
+  const net=inc-flex-fix;
+  $('incMonth').textContent=money(inc);
+  $('flexMonth').textContent=money(flex);
+  $('fixMonth').textContent=money(fix);
+  $('netMonth').textContent=(net<0?'−':net>0?'+':'')+money(Math.abs(net));
+  $('hwHome').textContent=money(realHourly());
+
+  renderToday();
+  renderRecent();
+  renderCurve();
+  renderFreedom();
+  renderPie();
+  renderBudget();
+  renderLife();
+  $('banner30').classList.toggle('hidden',S.records.length<30);
+
+  const hasDemo=S.records.some(r=>r.isDemo)||S.fixed.some(f=>f.isDemo);
+  $('homeDemo').textContent=recMonth.some(r=>r.isDemo)||S.fixed.some(f=>f.isDemo&&fixedActiveInMonth(f,ym))||S.settings?.isDemo?'含示例数据':'';
+  $('curveDemo').textContent=hasDemo?'示例数据':'';
+  $('recDemo').textContent=hasDemo?'示例数据':'';
+  $('budgetDemo').textContent=S.budgetDemo?'示例数据':'';
+  $('lifeDemo').textContent=hasDemo?'示例数据':'';
+}
+
+function renderToday(){
+  const now=new Date(), ym=fmtYM(now), day=now.getDate();
+  const items=[];
+  S.fixed.forEach(f=>{
+    if(f.endMonth||f.startMonth>ym||f.lastPaid===ym) return;
+    if(f.dueDay<day) items.push({cls:'overdue',txt:`<b>逾期</b>：${escapeText(f.name)} ${money(f.amount)} 应于每月${f.dueDay}日支付`,id:f.id});
+    else if(f.dueDay-day<=5) items.push({cls:'soon',txt:`临近：${escapeText(f.name)} ${money(f.amount)} 将于${f.dueDay}日到期`,id:f.id});
+  });
+  budgetAlerts().forEach(it=>items.push(it));
+  const box=$('todayList');
+  if(!items.length){box.innerHTML='<div class="hint">当前没有待处理的账单或预算提醒。</div>';return;}
+  box.innerHTML=items.map((it,i)=>{
+    const btn=it.id?`<button data-id="${escapeText(it.id)}" onclick="markPaid(this.dataset.id)">标记已付</button>`:'';
+    return `<div class="task ${it.cls}"><span class="dot"></span><span class="txt">${it.txt}</span>${btn}</div>`;
+  }).join('');
+}
+function startLedgerEntry(){
+  switchTab('book');
+  $('amt').focus();
+}
+function markPaid(id){
+  const f=S.fixed.find(x=>x.id===id);if(!f)return;
+  f.lastPaid=fmtYM(new Date());persist();renderHome();
+}
+
+function renderRecent(){
+  const list=[...S.records].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  $('recent4').innerHTML=list.length?list.map(r=>recRow(r)).join(''):'<div class="hint">还没有记录，去记一笔吧。</div>';
+}
+function recRow(r){
+  const sign=r.type==='income'?'+':'-';
+  const w=r.type==='expense'&&r.work?`<span class="pill">工时 ${r.work} 分钟</span>`:'';
+  return `<div class="rec">
+    <div class="ic">${CAT_ICON(r.cat)}</div>
+    <div class="mid"><div class="t">${escapeText(r.cat)}</div><div class="s">${escapeText(r.date)} · ${escapeText(r.note||'—')} ${w}</div></div>
+    <div class="amt ${r.type==='income'?'in':'ex'}">${sign}${money(r.amount)}</div>
+    <div class="acts">
+      <button class="del" data-id="${escapeText(r.id)}" onclick="openEdit(this.dataset.id)">编</button>
+      <button class="del" data-id="${escapeText(r.id)}" onclick="delRec(this.dataset.id)">删</button>
+    </div>
+  </div>`;
+}
+function delRec(id){S.records=S.records.filter(r=>r.id!==id);persist();renderHome();renderRecords();}
+
+/* ===================== 编辑记录（弹窗） ===================== */
+function setEType(t){
+  eType=t;
+  document.querySelectorAll('#eTypeSeg button').forEach(b=>b.classList.toggle('on-ex',t==='expense'&&b.dataset.t==='expense'));
+  document.querySelectorAll('#eTypeSeg button').forEach(b=>b.classList.toggle('on-in',t==='income'&&b.dataset.t==='income'));
+  fillECat();
+}
+function fillECat(){
+  const cats=eType==='expense'?EX_CATS:IN_CATS;
+  $('eCat').innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+function openEdit(id){
+  const r=S.records.find(x=>x.id===id);if(!r)return;
+  eType=r.type;
+  $('eId').value=id;$('eAmt').value=r.amount;$('eNote').value=r.note||'';$('eDate').value=r.date;
+  document.querySelectorAll('#eTypeSeg button').forEach(b=>b.classList.toggle('on-ex',r.type==='expense'&&b.dataset.t==='expense'));
+  document.querySelectorAll('#eTypeSeg button').forEach(b=>b.classList.toggle('on-in',r.type==='income'&&b.dataset.t==='income'));
+  fillECat();
+  if(!(eType==='expense'?EX_CATS:IN_CATS).includes(r.cat))$('eCat').add(new Option(r.cat,r.cat));
+  $('eCat').value=r.cat;
+  $('editModal').classList.remove('hidden');
+}
+function closeEdit(){$('editModal').classList.add('hidden');eType='expense';}
+function saveEdit(){
+  const id=$('eId').value;const r=S.records.find(x=>x.id===id);if(!r)return;
+  const amt=parseFloat($('eAmt').value);
+  if(!positiveMoney(amt)||!validDate($('eDate').value)){alert('请填写有效日期和正数金额（最多两位小数）');return;}
+  r.type=eType;r.cat=$('eCat').value;r.amount=amt;r.note=$('eNote').value.trim();r.date=$('eDate').value;
+  r.work=workMinutes(amt,r.type);r.isDemo=false;
+  persist();closeEdit();renderHome();renderRecords();
+}
+
+/* 存款曲线（原生SVG） */
+function renderCurve(){
+  const now=new Date();
+  const months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(fmtYM(d));}
+  let cum=0;const pts=[];
+  months.forEach(ym=>{
+    const mrec=S.records.filter(r=>r.date.startsWith(ym));
+    const inc=mrec.filter(r=>r.type==='income').reduce((a,b)=>a+b.amount,0);
+    const flex=mrec.filter(r=>r.type==='expense').reduce((a,b)=>a+b.amount,0);
+    const fix=monthlyFixed(ym);
+    cum+=inc-flex-fix;pts.push(cum);
+  });
+  const W=320,H=160,pad=26;
+  const max=Math.max(...pts,1),min=Math.min(...pts,0);
+  const range=(max-min)||1;
+  const x=i=>pad+(W-2*pad)*(i/(pts.length-1||1));
+  const y=v=>H-pad-((v-min)/range)*(H-2*pad);
+  const line=pts.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const area=`M${x(0).toFixed(1)} ${H-pad} `+pts.map((v,i)=>`L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')+` L${x(pts.length-1).toFixed(1)} ${H-pad} Z`;
+  const dots=pts.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="#3FA98A"/>`).join('');
+  const labels=months.map((m,i)=>`<text x="${x(i).toFixed(1)}" y="${H-7}" font-size="10" font-weight="600" fill="#9A958B" text-anchor="middle">${m.slice(5)}月</text>`).join('');
+  $('curve').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD9BE" stop-opacity=".35"/><stop offset="1" stop-color="#8FD9BE" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#ECE4D4"/>
+    <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#ECE4D4"/>
+    <path d="${area}" fill="url(#g1)"/>
+    <path d="${line}" fill="none" stroke="#3FA98A" stroke-width="2.5" stroke-linejoin="round"/>
+    ${dots}${labels}
+  </svg>`;
+  $('curveNote').textContent='以六个月前的期末余额为零，累计每月收入减去弹性与固定支出。';
+}
+
+/* 自由基金 & 安全垫 */
+function renderFreedom(){
+  const f=S.freedom, fix=monthlyFixed(fmtYM(new Date()));
+  const safeTarget=fix*f.safetyMonths;
+  const fp=f.target>0?Math.min(100,Math.round(f.current/f.target*100)):0;
+  const sp=safeTarget>0?Math.min(100,Math.round(f.current/safeTarget*100)):0;
+  $('freeTxt').textContent=`已攒 ${money(f.current)} / 目标 ${money(f.target)}（${fp}%）`;
+  $('freeBar').style.width=fp+'%';
+  $('safeTxt').textContent=`已攒 ${money(f.current)} / 安全垫 ${money(safeTarget)}（${sp}%）`;
+  $('safeBar').style.width=sp+'%';
+}
+
+/* ===================== 支出分类饼图（原生SVG，环形） ===================== */
+const PIE_COLORS=['#8FD9BE','#3FA98A','#F6C9C9','#E58A8A','#F4E2A1','#E9C95F','#A9C7F0','#C9B6E4'];
+function renderPie(){
+  const now=new Date(), ym=fmtYM(now);
+  const exp=S.records.filter(r=>r.date.startsWith(ym)&&r.type==='expense');
+  const byCat=Object.create(null);exp.forEach(r=>{byCat[r.cat]=(byCat[r.cat]||0)+r.amount;});
+  const entries=Object.entries(byCat).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const total=entries.reduce((a,[,v])=>a+v,0);
+  if(!total){$('pie').innerHTML='<div class="hint">本月还没有支出记录。</div>';return;}
+  const cx=80,cy=80,r=50,sw=24,C=2*Math.PI*r;
+  let acc=0;
+  const arcs=entries.map(([cat,v],i)=>{
+    const f=v/total;
+    const dash=`${(f*C).toFixed(2)} ${C.toFixed(2)}`;
+    const off=(-acc*C).toFixed(2);acc+=f;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${PIE_COLORS[i%PIE_COLORS.length]}" stroke-width="${sw}" stroke-dasharray="${dash}" stroke-dashoffset="${off}" stroke-linecap="butt"/>`;
+  }).join('');
+  const legend=entries.map(([cat,v],i)=>`<div class="pie-leg"><span class="sw" style="background:${PIE_COLORS[i%PIE_COLORS.length]}"></span><span class="nm">${escapeText(cat)}</span><span class="vl">${money(v)} · ${Math.round(v/total*100)}%</span></div>`).join('');
+  $('pie').innerHTML=`<div class="pie-wrap"><svg viewBox="0 0 160 160" width="160" height="160" style="flex:0 0 auto"><g transform="rotate(-90 ${cx} ${cy})">${arcs}</g><text x="${cx}" y="${cy-4}" font-size="12" fill="#9A958B" text-anchor="middle">本月支出</text><text x="${cx}" y="${cy+13}" font-size="13" font-weight="700" fill="#E57373" text-anchor="middle">${money(total)}</text></svg><div class="pie-legend">${legend}</div></div>`;
+}
+
+/* ===================== 分类预算 ===================== */
+function renderBudget(){
+  const now=new Date(), ym=fmtYM(now);
+  const cats=EX_CATS.filter(c=>S.budgets[c]>0);
+  if(!cats.length){$('budgetHome').innerHTML='<div class="hint">还没设置预算，去「记账」页设置每月分类上限。</div>';return;}
+  const exp=S.records.filter(r=>r.date.startsWith(ym)&&r.type==='expense');
+  const spent={};exp.forEach(r=>{spent[r.cat]=(spent[r.cat]||0)+r.amount;});
+  $('budgetHome').innerHTML=cats.map(c=>{
+    const b=S.budgets[c], s=spent[c]||0, pct=Math.min(100,Math.round(s/b*100));
+    const over=s>b, near=pct>=80&&!over;
+    const cls=over?'over':(near?'soon':'ok');
+    const col=over?'var(--red)':(near?'var(--yellow)':'var(--mint)');
+    return `<div class="bdg-row"><div class="cn">${c}</div><div class="track"><div class="bar"><i style="width:${pct}%;background:${col}"></i></div></div><div class="amt ${cls}">${money(s)} / ${money(b)}</div></div>`;
+  }).join('');
+}
+function renderBudgetSet(){
+  $('budgetSet').innerHTML=EX_CATS.map(c=>{
+    const b=S.budgets[c]||'';
+    return `<div class="bdg-row"><div class="cn">${c}</div><div class="track"></div><input class="bdg-inp" id="bdg_${c}" type="number" min="0" step="50" placeholder="不限" value="${b}"></div>`;
+  }).join('');
+}
+function saveBudgets(){
+  const b={};for(const c of EX_CATS){
+    const v=Number($('bdg_'+c).value);
+    if(v===0)continue;
+    if(!positiveMoney(v)){alert('请填写有效预算金额（最多两位小数），或留空');return;}
+    b[c]=v;
+  }
+  S.budgets=b;S.budgetDemo=false;persist();renderBudget();renderHome();
+  alert('预算已保存 ✓');
+}
+function budgetAlerts(){
+  const now=new Date(), ym=fmtYM(now), items=[];
+  const exp=S.records.filter(r=>r.date.startsWith(ym)&&r.type==='expense');
+  const spent={};exp.forEach(r=>{spent[r.cat]=(spent[r.cat]||0)+r.amount;});
+  EX_CATS.forEach(c=>{
+    const b=S.budgets[c];if(!b)return;
+    const s=spent[c]||0;
+    if(s>b) items.push({cls:'overdue',txt:`<b>超预算</b>：${c} 已花 ${money(s)}，超出上限 ${money(s-b)}，注意控制~`});
+    else if(s/b>=0.8) items.push({cls:'soon',txt:`预警：${c} 已用 ${Math.round(s/b*100)}%（${money(s)}/${money(b)}），快到上限了`});
+  });
+  return items;
+}
+
+/* ===================== 消费折合工时 ===================== */
+function renderLife(){
+  const s=S.settings;
+  const hw=realHourly();
+  const Hday=s?((s.onSite||0)+(s.overtime||0)+(s.commute||0)/60):0;
+  const now=new Date(), ym=fmtYM(now);
+  const flex=S.records.filter(r=>r.date.startsWith(ym)&&r.type==='expense').reduce((a,b)=>a+b.amount,0);
+  const fix=monthlyFixed(ym);
+  const total=flex+fix;
+  const box=$('lifeBox');
+  if(!s||hw<=0||Hday<=0){box.innerHTML='<div class="hint">在「时薪」页填写收入和工时，即可把本月支出换算成工作时间。</div>';return;}
+  const days=total/(hw*Hday);
+  const wd=s.workdays||22;
+  const pct=Math.round(days/wd*100);
+  box.innerHTML=`<div class="hl">本月消费合计 <b style="color:var(--ink)">${money(total)}</b>（弹性 ${money(flex)} + 固定 ${money(fix)}）</div>
+    <div class="life-num">约 ${Number((total/hw).toFixed(1)).toLocaleString('zh-CN')} 小时</div>
+    <div class="life-sub">按真实时薪 <b>${money(hw)}</b> 换算，约合 ${Number(days.toFixed(1))} 个工作日。</div>
+    <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,pct)}%;background:#85b897"></i></div>
+    <div class="hint">占每月预计工作投入（${wd} 个工作日）的 ${pct}%。</div>`;
+}
+
+/* ===================== 记账 ===================== */
+let curType='expense';
+let eType='expense';
+function setType(t){
+  curType=t;
+  document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on-ex',t==='expense'&&b.dataset.t==='expense'));
+  document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on-in',t==='income'&&b.dataset.t==='income'));
+  fillCat();
+}
+function fillCat(){
+  const cats=curType==='expense'?EX_CATS:IN_CATS;
+  $('cat').innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+function fillFilterCat(){
+  const cats=[...new Set([...EX_CATS,...IN_CATS,...S.records.map(r=>r.cat)])];
+  const selected=$('filterCat').value;
+  $('filterCat').innerHTML='<option value="all">全部</option>'+cats.map(c=>`<option value="${escapeText(c)}">${escapeText(c)}</option>`).join('');
+  $('filterCat').value=cats.includes(selected)?selected:'all';
+}
+function saveRecord(){
+  const amt=parseFloat($('amt').value);
+  if(!positiveMoney(amt)){alert('请输入正数金额（最多两位小数）');return;}
+  const date=$('rdate').value||fmtDate(new Date());
+  if(!validDate(date)){alert('请填写有效日期');return;}
+  const work=workMinutes(amt,curType);
+  S.records.push({id:ledgerId(),date,type:curType,cat:$('cat').value,amount:amt,note:$('note').value.trim(),isDemo:false,work});
+  persist();
+  $('amt').value='';$('note').value='';
+  const conv=$('workConv');
+  if(curType==='expense'&&work===null){
+    conv.textContent='支出已保存。填写正数真实时薪后可换算工作时间。';
+  }else if(curType==='expense'){
+    const h=Math.floor(work/60),m=work%60;
+    conv.innerHTML=`<div class="work-conv">这笔 ${money(amt)}<b>≈ 你工作 ${h} 小时 ${m} 分钟</b>换来的</div>`;
+  }else{
+    conv.innerHTML=`<div class="work-conv">收入 +${money(amt)}<b>可攒下自由基金</b></div>`;
+  }
+  renderHome();renderRecords();
+}
+let selectedLedgerDay='';
+function selectLedgerDay(date){
+  selectedLedgerDay=date;
+  renderRecords();
+  const focusTarget=date?$('calendarDays').querySelector('[aria-pressed=true]'):$('recCalendar').querySelector('summary');
+  if(focusTarget)focusTarget.focus();
+}
+function renderLedgerCalendar(month,records){
+  const calendar=$('recCalendar');
+  calendar.hidden=!month;
+  if(!month){selectedLedgerDay='';return;}
+  const entries=new Map();
+  for(const record of records){
+    if(!entries.has(record.date))entries.set(record.date,new Set());
+    entries.get(record.date).add(record.type);
+  }
+  if(!entries.has(selectedLedgerDay))selectedLedgerDay='';
+  $('clearDay').classList.toggle('hidden',!selectedLedgerDay);
+  const [year,number]=month.split('-').map(Number);
+  const firstWeekday=(new Date(year,number-1,1).getDay()+6)%7;
+  const dayCount=new Date(year,number,0).getDate();
+  const cells=Array.from('一二三四五六日',day=>'<span class="cal-head">'+day+'</span>');
+  for(let gap=0;gap<firstWeekday;gap++)cells.push('<span></span>');
+  for(let day=1;day<=dayCount;day++){
+    const date=month+'-'+String(day).padStart(2,'0');
+    const types=entries.get(date);
+    if(!types){cells.push('<button type="button" class="cal-day" disabled>'+day+'</button>');continue;}
+    const kinds=['income','expense'].filter(type=>types.has(type));
+    const label=date+' '+kinds.map(type=>type==='income'?'收入':'支出').join('、');
+    const dots=kinds.map(type=>'<i class="cal-dot '+type+'"></i>').join('');
+    cells.push('<button type="button" class="cal-day" data-date="'+date+'" aria-label="'+label+'" aria-pressed="'+(date===selectedLedgerDay)+'">'+day+'<span class="cal-dots">'+dots+'</span></button>');
+  }
+  $('calendarDays').innerHTML=cells.join('');
+}
+$('calendarDays').addEventListener('click',event=>{
+  const day=event.target.closest('button[data-date]');
+  if(day)selectLedgerDay(day.dataset.date);
+});
+function renderRecordTotals(records){
+  let income=0, expense=0;
+  for(const record of records){
+    const cents=Math.round(record.amount*100);
+    if(record.type==='income')income+=cents;else expense+=cents;
+  }
+  const scope=selectedLedgerDay?selectedLedgerDay+' · ':'';
+  $('recordTotals').innerHTML='<span>'+scope+records.length+' 笔流水</span><span>收入<b>'+money(income/100)+'</b></span><span>支出<b>'+money(expense/100)+'</b></span><span>流水净额<b>'+money((income-expense)/100)+'</b></span>';
+}
+function renderRecords(){
+  const fm=$('filterMonth').value, ft=$('filterType').value, fc=$('filterCat').value, kw=$('filterKw').value.trim().toLowerCase();
+  let list=[...S.records].sort((a,b)=>b.date.localeCompare(a.date));
+  if(fm)list=list.filter(r=>r.date.startsWith(fm));
+  if(ft!=='all')list=list.filter(r=>r.type===ft);
+  if(fc!=='all')list=list.filter(r=>r.cat===fc);
+  if(kw)list=list.filter(r=>(r.note||'').toLowerCase().includes(kw)||r.cat.toLowerCase().includes(kw));
+  renderLedgerCalendar(fm,list);
+  if(selectedLedgerDay)list=list.filter(r=>r.date===selectedLedgerDay);
+  renderRecordTotals(list);
+  $('recList').innerHTML=list.length?list.map(r=>recRow(r)).join(''):'<div class="hint">没有匹配的记录。</div>';
+}
+function renderFixed(){
+  const current=S.fixed.filter(f=>!f.endMonth);
+  $('fixedList').innerHTML=current.length?current.map(f=>{
+    const paid=f.lastPaid===fmtYM(new Date());
+    return `<div class="rec"><div class="ic">${CAT_ICON('房租')}</div>
+      <div class="mid"><div class="t">${escapeText(f.name)} ${paid?'<span class="pill" style="background:#DCF3EA;color:#3FA98A">本月已付</span>':''}</div>
+      <div class="s">每月 ${f.dueDay} 日 · ${money(f.amount)}</div></div>
+      <button class="del" data-id="${escapeText(f.id)}" onclick="delFixed(this.dataset.id)">停用</button></div>`;
+  }).join(''):'<div class="hint">暂无固定支出。</div>';
+}
+function addFixed(){
+  const name=$('fxName').value.trim(),amt=Number($('fxAmt').value),day=Number($('fxDay').value);
+  if(!name||!positiveMoney(amt)||!Number.isInteger(day)||day<1||day>28){alert('请填写名称、正数金额及 1–28 的付款日');return;}
+  S.fixed.push({id:ledgerId(),name,amount:amt,dueDay:day,lastPaid:'',isDemo:false,startMonth:fmtYM(new Date())});
+  persist();$('fxName').value='';$('fxAmt').value='';$('fxDay').value='';
+  renderFixed();renderHome();
+}
+function delFixed(id){
+  const bill=S.fixed.find(f=>f.id===id);
+  if(!bill)return;
+  const now=new Date(), month=fmtYM(now);
+  bill.endMonth=bill.lastPaid===month?fmtYM(new Date(now.getFullYear(),now.getMonth()+1,1)):month;
+  persist();renderFixed();renderHome();
+}
+
+/* ===================== 时薪页 ===================== */
+function fillSettings(){
+  const s=S.settings;
+  $('s_salary').value=s.salary;$('s_pay').value=s.payMonths;$('s_cost').value=s.workCost;
+  $('s_days').value=s.workdays;$('s_site').value=s.onSite;$('s_comm').value=s.commute;$('s_ot').value=s.overtime;
+}
+function saveSettings(){
+  const settings={
+    salary:Number($('s_salary').value),payMonths:Number($('s_pay').value),workCost:Number($('s_cost').value),
+    workdays:Number($('s_days').value),onSite:Number($('s_site').value),commute:Number($('s_comm').value),overtime:Number($('s_ot').value)
+  };
+  if(Object.values(settings).some(v=>!Number.isFinite(v)||v<0)||settings.workdays<=0||settings.payMonths<=0){alert('请填写非负数，工作天数和发薪月数应大于零');return;}
+  S.settings=settings;
+  persist();renderFormula();renderHome();sim();
+  alert('已保存 ✓');
+}
+function renderFormula(){
+  const s=S.settings;
+  const annualTake=s.salary*s.payMonths;
+  const annualCost=s.workCost*12;
+  const annualNet=annualTake-annualCost;
+  const days=s.workdays*12;
+  const hours=(s.onSite+s.overtime)*days;
+  const commuteMin=s.commute*days;
+  const totalHours=hours+commuteMin/60;
+  const hw=hourlyOf(s);
+  $('formulaBox').innerHTML=`
+    <div><span class="k">年实际到手</span> = 月薪 <span class="num">${money(s.salary)}</span> × 发薪 <span class="num">${s.payMonths}</span> 月 = <span class="num">${money(annualTake)}</span></div>
+    <div><span class="k">年工作成本</span> = 月成本 <span class="num">${money(s.workCost)}</span> × 12 = <span class="num">${money(annualCost)}</span></div>
+    <div><span class="k">年净收入</span> = 到手 − 成本 = <span class="num">${money(annualNet)}</span></div>
+    <div><span class="k">年总耗时</span> = (在场 <span class="num">${s.onSite}</span> + 加班 <span class="num">${s.overtime}</span> 小时) × <span class="num">${days}</span> 天 + 通勤 <span class="num">${s.commute}</span> 分 × <span class="num">${days}</span> 天 = <span class="num">${Math.round(totalHours).toLocaleString()}</span> 小时</div>
+    <span class="big">真实时薪 = ${money(hw)} / 小时</span>
+    <div class="hint">工作投入包含常规工时、额外加班和往返通勤。</div>`;
+}
+function sim(){
+  const base=S.settings, hw0=hourlyOf(base);
+  const Hday=(base.onSite+base.overtime+base.commute/60)||1;
+  // 1 通勤
+  const c1=+$('sc1').value;const s1={...base,commute:Math.max(0,base.commute+c1)};
+  const hw1=hourlyOf(s1);const hoursSaved1=((base.commute-s1.commute)*base.workdays*12)/60;
+  const d1=Math.round(hoursSaved1/Hday*10)/10;
+  $('sc1v').textContent=`通勤每天减少 ${base.commute-s1.commute} 分钟`;
+  $('sc1r').innerHTML=`新时薪 <b class="g">${money(hw1)}</b>（+${money(hw1-hw0)}），每年节省约 ${Math.round(hoursSaved1)} 小时通勤，折合 <b class="g">${d1}</b> 个工作日。`;
+  // 2 加班
+  const c2=+$('sc2').value;const s2={...base,overtime:Math.max(0,base.overtime+c2)};
+  const hw2=hourlyOf(s2);const hoursSaved2=(base.overtime-s2.overtime)*base.workdays*12;
+  const d2=Math.round(hoursSaved2/Hday*10)/10;
+  $('sc2v').textContent=`加班每天减少 ${base.overtime-s2.overtime} 小时`;
+  $('sc2r').innerHTML=`新时薪 <b class="g">${money(hw2)}</b>（+${money(hw2-hw0)}），每年减少约 ${Math.round(hoursSaved2)} 小时加班，折合 <b class="g">${d2}</b> 个工作日。`;
+  // 3 涨薪
+  const c3=+$('sc3').value;const s3={...base,salary:base.salary*(1+c3/100)};
+  const hw3=hourlyOf(s3);const earn3=base.salary*(c3/100)*base.payMonths;
+  const d3=hw0>0?Math.round(earn3/(hw0*Hday)*10)/10:0;
+  $('sc3v').textContent=`涨薪 ${c3}%`;
+  $('sc3r').innerHTML=`新时薪 <b class="g">${money(hw3)}</b>（+${money(hw3-hw0)}），年收入增加 ${money(earn3)}。${hw0>0?'按当前时薪，约合 <b class="g">'+d3+'</b> 个工作日的收入。':''}`;
+}
+
+/* ===================== 数据页 ===================== */
+function fillFreedom(){
+  $('f_target').value=S.freedom.target;$('f_cur').value=S.freedom.current;$('f_safe').value=S.freedom.safetyMonths;
+}
+function saveFreedom(){
+  const freedom={target:Number($('f_target').value),current:Number($('f_cur').value),safetyMonths:Number($('f_safe').value)};
+  if(Object.values(freedom).some(v=>!Number.isFinite(v)||v<0)){alert('目标、已攒金额和安全垫月数请填非负数');return;}
+  S.freedom=freedom;
+  persist();renderHome();alert('已保存 ✓');
+}
+function exportJSON(){
+  if(recoveryMessage){
+    const source=savedLedger??JSON.stringify(Object.fromEntries(oldFields.map(k=>[k,localStorage.getItem(PREFIX+k)])),null,2);
+    download(source,'账本待修复_'+fmtDate(new Date())+'.json','application/json');
+    return;
+  }
+  const data={_type:'打工人小账本备份',_v:2,exportedAt:new Date().toISOString(),...S};
+  download(JSON.stringify(data,null,2),`账本备份_${fmtDate(new Date())}.json`,'application/json');
+}
+function exportCSV(){
+  const rows=[['日期','类型','分类','金额','备注','折算分钟']];
+  [...S.records].sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>rows.push([r.date,r.type==='income'?'收入':'支出',r.cat,r.amount,r.note||'',r.work||'']));
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>{
+    const value=typeof c==='string'&&/^\s*[=+@-]/.test(c)?"'"+c:String(c);
+    return '"'+value.replace(/"/g,'""')+'"';
+  }).join(',')).join('\r\n');
+  download(csv,`账本记录_${fmtDate(new Date())}.csv`,'text/csv');
+}
+function download(content,name,type){
+  const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function normalizeLedger(d){
+  const fail=message=>{throw new Error(message);};
+  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const text=v=>typeof v==='string'&&v.trim()!=='';
+  const month=v=>typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+  const unsigned=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+  if(!obj(d)||!Array.isArray(d.records)||!Array.isArray(d.fixed))fail('需要含流水和固定账单的账本备份');
+  if((d._type!==undefined&&d._type!=='打工人小账本备份')||(d._v!==undefined&&![1,2].includes(d._v)))fail('不支持此备份格式或版本');
+  const uniqueRows=(rows,name,check)=>{
+    const ids=new Set();
+    return rows.map((row,i)=>{
+      if(!obj(row)||!text(row.id)||ids.has(row.id)||!check(row))fail(name+'第 '+(i+1)+' 条无效或编号重复');
+      ids.add(row.id);
+      return {...row,isDemo:row.isDemo===true};
+    });
+  };
+  const state=blankLedger();
+  state.records=uniqueRows(d.records,'流水',r=>validDate(r.date)&&['income','expense'].includes(r.type)&&text(r.cat)&&positiveMoney(r.amount)&&(r.note==null||typeof r.note==='string')&&(r.work==null||unsigned(r.work)));
+  const firstMonth=state.records.reduce((first,r)=>r.date.slice(0,7)<first?r.date.slice(0,7):first,fmtYM(new Date()));
+  state.fixed=uniqueRows(d.fixed,'账单',f=>text(f.name)&&positiveMoney(f.amount)&&Number.isInteger(f.dueDay)&&f.dueDay>=1&&f.dueDay<=28&&(!f.lastPaid||month(f.lastPaid))&&(!f.startMonth||month(f.startMonth))&&(!f.endMonth||month(f.endMonth)));
+  state.fixed.forEach(f=>{if(!f.startMonth)f.startMonth=firstMonth;});
+  for(const key of ['settings','freedom']){
+    if(d[key]==null)continue;
+    if(!obj(d[key]))fail('设置数据无效');
+    for(const field of Object.keys(state[key])){
+      if(!unsigned(d[key][field]))fail('设置字段无效 '+field);
+      state[key][field]=d[key][field];
+    }
+    state[key].isDemo=d[key].isDemo===true;
+  }
+  if(d.budgets!==undefined&&!obj(d.budgets))fail('分类预算无效');
+  for(const [cat,amount] of Object.entries(d.budgets??{})){
+    if(!EX_CATS.includes(cat)||!unsigned(amount))fail('分类预算无效');
+    if(amount>0)state.budgets[cat]=amount;
+  }
+  state.budgetDemo=d.budgetDemo===true;
+  state.offerComparison=d.offerComparison==null?null:validateOfferComparison(d.offerComparison);
+  return state;
+}
+function importJSON(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const next=normalizeLedger(JSON.parse(reader.result.replace(/^\uFEFF/,'')));
+      if(!confirm('导入将覆盖当前所有数据，确定继续？建议先导出备份。'))return;
+      S=next;persist(true);resetOfferView();closeEdit();switchTab('home');alert('导入成功 ✓');
+    }catch(err){alert('导入失败：'+err.message);}
+  };
+  reader.onerror=()=>alert('无法读取备份文件');
+  reader.readAsText(file);e.target.value='';
+}
+function clearDemo(){
+  if(!confirm('仅删除标记为「示例」的数据（保留你自己记的），确定？'))return;
+  S.records=S.records.filter(r=>!r.isDemo);
+  S.fixed=S.fixed.filter(f=>!f.isDemo);
+  if(S.budgetDemo)S.budgets={};
+  if(S.settings.isDemo)S.settings={...baseSettings};
+  if(S.freedom.isDemo)S.freedom={...baseFreedom};
+  S.budgetDemo=false;
+  persist();fillFreedom();renderHome();renderRecords();renderFixed();renderBudget();
+  alert('示例数据已清理 ✓');
+}
+function clearAll(){
+  if(!confirm('⚠️ 将清空全部记录、固定支出与设置，且无法恢复！确定？'))return;
+  if(!confirm('再次确认：所有数据都会删除，建议先导出备份。继续？'))return;
+  S=blankLedger();
+  persist(true);oldFields.forEach(k=>localStorage.removeItem(PREFIX+k));resetOfferView();closeEdit();fillFreedom();renderHome();renderRecords();renderFixed();renderBudget();
+  alert('已全部清空');
+}
+
+/* ===================== Offer 对比 ===================== */
+// BEGIN SHARED OFFER ENGINE
+function offerMetrics(offer) {
+  const { monthlyTakeHome, guaranteedPayMonths, monthlyWorkCosts, workdaysPerMonth,
+    regularHoursPerWorkday, extraOvertimeHoursPerWorkday, roundTripCommuteMinutes,
+    commuteDaysPerMonth } = offer;
+  // Dagongren Ledger annualizes additional salary payments over 12 calendar months.
+  const annualTakeHome = monthlyTakeHome * guaranteedPayMonths;
+  const monthlyTakeHomeAverage = annualTakeHome / 12;
+  const monthlyAfterWorkCosts = monthlyTakeHomeAverage - monthlyWorkCosts;
+  const monthlyRegularHours = regularHoursPerWorkday * workdaysPerMonth;
+  const monthlyOvertimeHours = extraOvertimeHoursPerWorkday * workdaysPerMonth;
+  const monthlyCommuteHours = roundTripCommuteMinutes / 60 * commuteDaysPerMonth;
+  const monthlyCommittedHours = monthlyRegularHours + monthlyOvertimeHours + monthlyCommuteHours;
+  return {
+    ordinaryMonthlyTakeHome: monthlyTakeHome, annualTakeHome, monthlyTakeHomeAverage,
+    monthlyWorkCosts, monthlyAfterWorkCosts, monthlyRegularHours, monthlyOvertimeHours,
+    monthlyCommuteHours, monthlyCommittedHours,
+    effectiveHourlyPay: monthlyAfterWorkCosts / monthlyCommittedHours,
+  };
+}
+
+function calculateValidatedOffers(input) {
+  const A = offerMetrics(input.A);
+  const B = offerMetrics(input.B);
+  const differenceBMinusA = {};
+  for (const field of Object.keys(A)) differenceBMinusA[field] = B[field] - A[field];
+  const targetPay = (A.effectiveHourlyPay * B.monthlyCommittedHours + B.monthlyWorkCosts)
+    * 12 / input.B.guaranteedPayMonths;
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency: input.currency })
+    .resolvedOptions().maximumFractionDigits;
+  const scale = 10 ** digits;
+  const minimum = Math.max(0, Math.ceil(Number((targetPay * scale).toPrecision(15))) / scale);
+  for (const measures of [A, B, differenceBMinusA]) {
+    for (const [key, value] of Object.entries(measures)) {
+      if (!Number.isFinite(value)) throw new RangeError('The supplied values exceed the calculator range.');
+      measures[key] = Number(value.toFixed(2));
+    }
+  }
+  if (!Number.isFinite(minimum)) throw new RangeError('The supplied values exceed the calculator range.');
+  return {
+    currency: input.currency, A, B, differenceBMinusA,
+    minimumMonthlyTakeHomeForBToMatchAHourly: minimum,
+  };
+}
+// END SHARED OFFER ENGINE
+
+const offerFields = [
+  ['monthlyTakeHome', '税后月薪（元）'],
+  ['guaranteedPayMonths', '保证发薪月数'],
+  ['monthlyWorkCosts', '每月工作支出（元）'],
+  ['workdaysPerMonth', '每月工作天数'],
+  ['regularHoursPerWorkday', '每日常规工时（小时）'],
+  ['extraOvertimeHoursPerWorkday', '每日额外加班（小时）'],
+  ['commuteDaysPerMonth', '每月通勤天数'],
+  ['roundTripCommuteMinutes', '每次往返通勤（分钟）']
+];
+const offerKeys = offerFields.map(([key]) => key);
+const offerSides = ['A', 'B'];
+let offerViewReady = false;
+let displayedOffer = null;
+
+function offerIssue(side, key, message) {
+  const error = new Error('工作 ' + side + '：' + message);
+  error.fieldId = 'offer-' + side + '-' + key;
+  throw error;
+}
+
+function validateOfferComparison(input) {
+  if (input == null) return null;
+  if (input.currency !== 'CNY' || Object.keys(input).some(k => !['currency','A','B'].includes(k))) {
+    throw new Error('请使用以人民币填写的两份工作条件。');
+  }
+  for (const side of offerSides) {
+    const offer = input[side];
+    if (!offer || typeof offer !== 'object' || Object.keys(offer).some(k => !offerKeys.includes(k))) {
+      throw new Error('工作 ' + side + ' 的数据格式不正确。');
+    }
+    for (const [key, label] of offerFields) {
+      if (!Number.isFinite(offer[key]) || offer[key] < 0) {
+        offerIssue(side, key, '请填写“' + label + '”，没有这项支出或时间时填 0。');
+      }
+    }
+    if (offer.guaranteedPayMonths === 0) offerIssue(side, 'guaranteedPayMonths', '保证发薪月数必须大于 0。');
+    if (offer.workdaysPerMonth === 0 || offer.workdaysPerMonth > 31) {
+      offerIssue(side, 'workdaysPerMonth', '每月工作天数应大于 0 且不超过 31 天。');
+    }
+    if (offer.commuteDaysPerMonth > offer.workdaysPerMonth) {
+      offerIssue(side, 'commuteDaysPerMonth', '通勤天数不能超过工作天数。');
+    }
+    const workingHours = offer.regularHoursPerWorkday + offer.extraOvertimeHoursPerWorkday;
+    const commute = offer.commuteDaysPerMonth > 0 ? offer.roundTripCommuteMinutes / 60 : 0;
+    if (workingHours === 0 || workingHours + commute > 24) {
+      offerIssue(side, 'regularHoursPerWorkday', '每日工时应大于 0，工时、加班和当天通勤合计不能超过 24 小时。');
+    }
+  }
+  try {
+    calculateValidatedOffers(input);
+  } catch (error) {
+    if (error instanceof RangeError) throw new Error('数值过大，请检查金额、天数和工时。');
+    throw error;
+  }
+  return input;
+}
+
+function resetOfferView() {
+  displayedOffer = null;
+  offerViewReady = false;
+  $('offerForm').reset();
+  $('offerResult').classList.add('hidden');
+  $('offerTableRows').replaceChildren();
+  $('offerFormulas').replaceChildren();
+  for (const id of ['offerMoneyChange','offerTimeChange','offerBreakEven','offerError','offerInputStatus','offerSaveStatus']) {
+    $(id).textContent = '';
+  }
+}
+
+function openOfferView() {
+  if (offerViewReady) return;
+  let markup = '<span></span><span class="offer-col">工作 A</span><span class="offer-col">工作 B</span>';
+  for (const [key, label] of offerFields) {
+    if (key === 'monthlyTakeHome' || key === 'workdaysPerMonth') {
+      markup += '<h3 class="offer-group">' + (key === 'monthlyTakeHome' ? '收入和支出' : '工时和通勤') + '</h3>';
+    }
+    markup += '<span class="offer-label">' + label + '</span>';
+    for (const side of offerSides) {
+      markup += '<input class="inp" type="number" inputmode="decimal" step="any" min="0" required'
+        + ' id="offer-' + side + '-' + key + '" aria-label="工作 ' + side + ' ' + label + '">';
+    }
+  }
+  $('offerFields').innerHTML = markup;
+  offerViewReady = true;
+  if (S.offerComparison) {
+    for (const side of offerSides) fillOfferSide(side, S.offerComparison[side]);
+    showOfferComparison(S.offerComparison, '已恢复上次保存的比较。');
+  }
+}
+
+function fillOfferSide(side, data) {
+  for (const key of offerKeys) {
+    const input = $('offer-' + side + '-' + key);
+    input.value = data[key];
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+}
+
+function offerEdited(event) {
+  displayedOffer = null;
+  $('offerResult').classList.add('hidden');
+  $('offerError').textContent = '';
+  $('offerInputStatus').textContent = '';
+  if (event) {
+    event.target.removeAttribute('aria-invalid');
+    event.target.removeAttribute('aria-describedby');
+  }
+}
+
+function previewOfferExample() {
+  const A = {monthlyTakeHome:15000, guaranteedPayMonths:12, monthlyWorkCosts:600, workdaysPerMonth:20,
+    regularHoursPerWorkday:8, extraOvertimeHoursPerWorkday:0.5, roundTripCommuteMinutes:60, commuteDaysPerMonth:10};
+  const B = {...A, monthlyTakeHome:16200, guaranteedPayMonths:13, monthlyWorkCosts:1100,
+    extraOvertimeHoursPerWorkday:1.5, commuteDaysPerMonth:20};
+  fillOfferSide('A', A);
+  fillOfferSide('B', B);
+  offerEdited();
+  showOfferComparison({currency:'CNY', A, B}, '当前显示虚构样例。');
+  $('offerResultTitle').focus();
+}
+
+function useHourlyProfile() {
+  const s = S.settings;
+  if (!s) {
+    $('offerInputStatus').textContent = '请先在时薪页保存工作设置。';
+    return;
+  }
+  offerEdited();
+  fillOfferSide('A', {monthlyTakeHome:s.salary, guaranteedPayMonths:s.payMonths, monthlyWorkCosts:s.workCost,
+    workdaysPerMonth:s.workdays, regularHoursPerWorkday:s.onSite, extraOvertimeHoursPerWorkday:s.overtime,
+    roundTripCommuteMinutes:s.commute, commuteDaysPerMonth:s.commute > 0 ? s.workdays : 0});
+  $('offerInputStatus').textContent = '已带入工作 A。时薪页按每个工作日通勤计算，混合办公可调整每月通勤天数。';
+  $('offer-A-commuteDaysPerMonth').focus();
+}
+
+function submitOfferComparison(event) {
+  event.preventDefault();
+  const input = {currency:'CNY', A:{}, B:{}};
+  for (const side of offerSides) {
+    for (const key of offerKeys) input[side][key] = $('offer-' + side + '-' + key).valueAsNumber;
+  }
+  try {
+    showOfferComparison(validateOfferComparison(input), '这次比较尚未保存。');
+    $('offerResultTitle').focus();
+  } catch (error) {
+    $('offerError').textContent = error instanceof RangeError ? '数值过大，请检查金额、天数和工时。' : error.message;
+    if (error.fieldId) {
+      const field = $(error.fieldId);
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', 'offerError');
+      field.focus();
+    }
+  }
+}
+
+function offerNumber(value, digits = 0) {
+  return value.toLocaleString('zh-CN', {minimumFractionDigits:digits, maximumFractionDigits:2});
+}
+
+function offerChange(value, more, less, unit) {
+  if (value === 0) return '相同';
+  return (value > 0 ? more : less) + ' ' + offerNumber(Math.abs(value)) + ' ' + unit;
+}
+
+function showOfferComparison(input, status) {
+  const report = calculateValidatedOffers(input);
+  const change = report.differenceBMinusA;
+  $('offerMoneyChange').textContent = offerChange(change.monthlyAfterWorkCosts, '多留', '少留', '元');
+  $('offerTimeChange').textContent = offerChange(change.monthlyCommittedHours, '多投入', '少投入', '小时');
+  $('offerBreakEven').textContent = '按工作 B 的保证 ' + offerNumber(input.B.guaranteedPayMonths)
+    + ' 薪、工时与支出，其税后月薪至少达到 ' + offerNumber(report.minimumMonthlyTakeHomeForBToMatchAHourly, 2)
+    + ' 元，就能达到或超过工作 A 的真实时薪。';
+  const rows = [
+    ['普通月税后工资（元）','ordinaryMonthlyTakeHome'], ['全年保证收入（元）','annualTakeHome'],
+    ['摊算月收入（元）','monthlyTakeHomeAverage'], ['每月工作支出（元）','monthlyWorkCosts'],
+    ['月收入扣成本（元）','monthlyAfterWorkCosts'], ['常规工时（小时）','monthlyRegularHours'],
+    ['加班（小时）','monthlyOvertimeHours'], ['通勤（小时）','monthlyCommuteHours'],
+    ['每月总投入（小时）','monthlyCommittedHours'], ['真实时薪（元/小时）','effectiveHourlyPay']
+  ];
+  $('offerTableRows').innerHTML = rows.map(([label,key]) => {
+    const digits = key === 'effectiveHourlyPay' ? 2 : 0;
+    const delta = (change[key] > 0 ? '+' : '') + offerNumber(change[key], digits);
+    return '<tr><th scope="row">' + label + '</th><td>' + offerNumber(report.A[key], digits)
+      + '</td><td>' + offerNumber(report.B[key], digits) + '</td><td>' + delta + '</td></tr>';
+  }).join('');
+  const formulas = offerSides.map(side => {
+    const o = input[side], r = report[side];
+    return '<div><b>工作 ' + side + '</b></div><div>扣成本月收入 = ' + offerNumber(o.monthlyTakeHome)
+      + ' × ' + offerNumber(o.guaranteedPayMonths) + ' ÷ 12 − ' + offerNumber(o.monthlyWorkCosts) + ' = '
+      + offerNumber(r.monthlyAfterWorkCosts) + ' 元</div><div>月总投入 = (' + offerNumber(o.regularHoursPerWorkday)
+      + ' + ' + offerNumber(o.extraOvertimeHoursPerWorkday) + ') × ' + offerNumber(o.workdaysPerMonth)
+      + ' + ' + offerNumber(o.roundTripCommuteMinutes) + ' ÷ 60 × ' + offerNumber(o.commuteDaysPerMonth)
+      + ' = ' + offerNumber(r.monthlyCommittedHours) + ' 小时</div><div>真实时薪 = 扣成本月收入 ÷ 月总投入 ≈ '
+      + offerNumber(r.effectiveHourlyPay, 2) + ' 元/小时</div>';
+  });
+  $('offerFormulas').innerHTML = formulas.join('') + '<div>工作 B 的追平税后月薪 =（A 的真实时薪 × B 的月总投入 + B 的工作支出）× 12 ÷ B 的保证发薪月数，向上取到分，最低为零。</div>';
+  $('offerSaveStatus').textContent = status;
+  $('offerError').textContent = '';
+  $('offerResult').classList.remove('hidden');
+  displayedOffer = input;
+}
+
+function saveOfferComparison() {
+  if (!displayedOffer) return;
+  S.offerComparison = displayedOffer;
+  persist();
+  $('offerSaveStatus').textContent = '已保存到本机，并会随账本 JSON 备份。';
+}
+
+/* ===================== 启动 ===================== */
+try{loadAll();}catch(err){S=blankLedger();recoveryMessage='无法读取本机账本。可导出原始数据或导入有效备份。'+err.message;alert(recoveryMessage);}
+$('rdate').value=fmtDate(new Date());
+$('filterMonth').value=fmtYM(new Date());
+switchTab(recoveryMessage?'data':'home');
+</script>
+</body>
+</html>
