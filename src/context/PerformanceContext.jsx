@@ -11,7 +11,7 @@ export const TIERS = {
 // Settings for each tier
 const SETTINGS = {
   [TIERS.HIGH]: {
-    dpr: [1, 2], // Allow up to 2x pixel density
+    dpr: [1, 1.5], // Limit GPU fill rate on high-density displays
     shadows: true, // Enable shadows
     antialias: true,
     powerPreference: "high-performance",

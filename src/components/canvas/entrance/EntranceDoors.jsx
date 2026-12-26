@@ -7,6 +7,7 @@ import '../shaders/RevealMaterial'; // Registers alpha-discard reveal shader
 import { playBackgroundMusic } from '../../../utils/audioManager';
 import { useAchievements } from '../../../context/AchievementsContext';
 import { isTouchDevice } from '../../../utils/deviceDetect';
+import EntrancePaintMesh from './EntrancePaintMesh';
 
 // Use same font as App.jsx preload (Inter) - works reliably
 
@@ -36,9 +37,7 @@ const EntranceDoors = ({
     const rightHandlePaintedRef = useRef(); // Painted handle mesh visibility
     const groupRef = useRef();
     const [isOpen, setIsOpen] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
     const [isAnimating, setIsAnimating] = useState(false);
-    const [isWindowHovered, setIsWindowHovered] = useState(false);
     const windowAvatarRef = useRef();
     const { camera } = useThree();
     const { unlockAchievement } = useAchievements();
@@ -309,7 +308,6 @@ const EntranceDoors = ({
     // Handle hover - doors slightly open to indicate interactivity
     const handlePointerEnter = () => {
         if (isOpen || isAnimating || isMobile) return;
-        setIsHovered(true);
         document.body.style.cursor = "pointer";
 
         // Slightly open doors on hover
@@ -385,7 +383,6 @@ const EntranceDoors = ({
 
     const handlePointerLeave = () => {
         if (isOpen || isAnimating || isMobile) return;
-        setIsHovered(false);
         document.body.style.cursor = "auto";
 
         // Close doors back
@@ -518,9 +515,7 @@ const EntranceDoors = ({
 
 
     // Helper for window hover
-    const handleWindowEnter = (e) => {
-        e.stopPropagation();
-        setIsWindowHovered(true);
+    const handleWindowEnter = () => {
         document.body.style.cursor = "pointer";
 
         if (windowAvatarRef.current) {
@@ -539,9 +534,7 @@ const EntranceDoors = ({
         }
     };
 
-    const handleWindowLeave = (e) => {
-        e.stopPropagation();
-        setIsWindowHovered(false);
+    const handleWindowLeave = () => {
         document.body.style.cursor = "auto";
 
         if (windowAvatarRef.current) {
@@ -817,33 +810,22 @@ const EntranceDoors = ({
             </mesh>
 
             {/* WINDOW - positioned to the right of doors */}
-            <group
-                position={[2.5, 0, 0.1]}
-                onPointerEnter={handleWindowEnter}
-                onPointerLeave={handleWindowLeave}
-            >
-                {/* Window Frame Sketch - in front of bricks */}
-                <mesh position={[0, 0, 0.2]}>
-                    <planeGeometry args={[1.5, 1.5]} />
-                    <meshBasicMaterial color="#e0e0e0"
-                        map={windowSketchTexture}
-                        transparent={true}
-                    />
-                </mesh>
-            </group>
+            <EntrancePaintMesh
+                position={[2.5, 0, 0.3]}
+                size={[1.5, 1.5]}
+                texture={windowSketchTexture}
+                tint="#a0c9eb"
+                fullHitArea
+                alphaTest={0}
+                depthWrite
+                onHoverIn={handleWindowEnter}
+                onHoverOut={handleWindowLeave}
+            />
 
             {/* DUCK POT (Right Side - Under Window) */}
             <group position={[2.5, floorY + 0.45, 0.4]}>
                 {/* Pot texture */}
-                <mesh>
-                    <planeGeometry args={[3, 1.8]} />
-                    <meshBasicMaterial color="#e0e0e0"
-                        map={potTexture}
-                        transparent={true}
-                        alphaTest={0.01}
-                        depthWrite={false}
-                    />
-                </mesh>
+                <EntrancePaintMesh size={[3, 1.8]} texture={potTexture} tint="#b8ca7e" />
 
                 {/* Invisible hitbox just for the duck (right side of pot) */}
                 <mesh
@@ -893,21 +875,17 @@ const EntranceDoors = ({
 
             {/* ANIMATED BUG (Right Side - Above Window) */}
             {!isBugClicked && (
-                <mesh
+                <EntrancePaintMesh
                     ref={bugRef}
                     position={[2.5, floorY + 2.8, 0.16]}
+                    size={[0.4, 0.4]}
+                    texture={bugTexture}
+                    tint="#ee8c72"
+                    fullHitArea
                     onClick={handleBugClick}
-                    onPointerEnter={() => { document.body.style.cursor = "pointer"; }}
-                    onPointerLeave={() => { document.body.style.cursor = "auto"; }}
-                >
-                    <planeGeometry args={[0.4, 0.4]} />
-                    <meshBasicMaterial color="#e0e0e0"
-                        map={bugTexture}
-                        transparent={true}
-                        alphaTest={0.01}
-                        depthWrite={false}
-                    />
-                </mesh>
+                    onHoverIn={() => { document.body.style.cursor = 'pointer'; }}
+                    onHoverOut={() => { document.body.style.cursor = 'auto'; }}
+                />
             )}
 
             {/* INK SPLASH - always mounted to preload texture/shader */}
@@ -949,15 +927,7 @@ const EntranceDoors = ({
             {/* TREE & MOUSE (Left Side) */}
             <group position={[-2.9, floorY + 2.7, 1]}>
                 {/* Tree */}
-                <mesh position={[0, 0, 0]}>
-                    <planeGeometry args={[6, 8]} />
-                    <meshBasicMaterial color="#e0e0e0"
-                        map={treeTexture}
-                        transparent={true}
-                        alphaTest={0.01}
-                        depthWrite={false}
-                    />
-                </mesh>
+                <EntrancePaintMesh size={[6, 8]} texture={treeTexture} tint="#8cb779" />
                 {/* Mouse Hanging - Pivot Group for swinging */}
                 {/* Pivot is moved UP by ~2.0 to be near the top of the string/branch */}
                 {/* Original Mesh Y was 0.02. New Pivot Y is 0.02 + 2.0 = 2.02 */}
@@ -966,30 +936,19 @@ const EntranceDoors = ({
                 {/* Group Position shift: (-0.01, 0.02) + (0.351, -0.456) = (0.341, -0.436) */}
                 <group ref={mousePivotRef} position={[0.341, 0.02 - 0.456, 0]}>
                     {/* Mesh moves opposite to pivot offset to keep visual position */}
-                    <mesh position={[-0.351, 0.456, 0]}>
-                        <planeGeometry args={[6, 8]} />
-                        <meshBasicMaterial color="#e0e0e0"
-                            map={mouseTexture}
-                            transparent={true}
-                            alphaTest={0.01}
-                            depthWrite={false}
-                        />
-                    </mesh>
+                    <EntrancePaintMesh
+                        position={[-0.351, 0.456, 0.001]}
+                        size={[6, 8]}
+                        texture={mouseTexture}
+                        tint="#92c2ec"
+                    />
                 </group>
             </group>
 
             {/* CAT SKETCH (Front Facing) */}
             <group position={[-1.5, floorY + 0.6, 0.8]} ref={catGroupRef}>
                 {/* Body */}
-                <mesh>
-                    <planeGeometry args={[1.5, 1.5]} />
-                    <meshBasicMaterial color="#e0e0e0"
-                        map={catFrontBodyTexture}
-                        transparent={true}
-                        alphaTest={0.01}
-                        depthWrite={false}
-                    />
-                </mesh>
+                <EntrancePaintMesh size={[1.5, 1.5]} texture={catFrontBodyTexture} tint="#edbd87" />
 
                 {/* Left Pupil */}
                 <mesh

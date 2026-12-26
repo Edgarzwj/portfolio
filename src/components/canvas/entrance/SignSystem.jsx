@@ -2,6 +2,7 @@ import { useRef, useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import EntrancePaintMesh from './EntrancePaintMesh';
 
 const SignSystem = (props) => {
     const groupRef = useRef();
@@ -40,18 +41,13 @@ const SignSystem = (props) => {
             >
                 {/* 3. THE PIVOT FIX */}
                 {/* Translate geometry DOWN so the top edge (where chains are) is at (0,0,0) of the group */}
-                <mesh
-                    position={[0, -0.5, 0]} // Moving down by half height (assuming height ~1)
-                >
-                    {/* Width 2.6 (Narrower), Height 1 */}
-                    <planeGeometry args={[2, 1]} />
-                    <meshBasicMaterial color="#e0e0e0"
-                        map={signTexture}
-                        transparent={true}
-                        side={THREE.DoubleSide}
-                        depthWrite={false} // Fix for seeing objects behind transparent parts
-                    />
-                </mesh>
+                <EntrancePaintMesh
+                    position={[0, -0.5, 0]}
+                    size={[2, 1]}
+                    texture={signTexture}
+                    tint="#e9b879"
+                    alphaTest={0}
+                />
             </group>
         </group>
     );

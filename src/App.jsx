@@ -14,7 +14,6 @@ import LanguageToggleButton from './components/ui/LanguageToggleButton';
 import GlobalOverlay from './components/ui/GlobalOverlay';
 import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import ResponsiveCamera from './components/canvas/ResponsiveCamera';
-import CustomCursor from './components/dom/CustomCursor';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import posthog from 'posthog-js';
 import { loadSanityData } from './hooks/useSanityData';
@@ -206,7 +205,6 @@ function AppContent() {
             <>
               <NavigationUI />
               <LanguageToggleButton />
-              <CustomCursor />
               <GlobalOverlay />
               <PaperTransition />
               <ScreenReaderOverlay />
