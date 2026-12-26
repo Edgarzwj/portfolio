@@ -950,7 +950,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                     anchorY="middle"
                     font="/fonts/CabinSketch-Bold.ttf"
                 >
-                    本科 · 2021-2025
+                    本科 · 2023-2027
                 </CjkText>
             </group>
 
