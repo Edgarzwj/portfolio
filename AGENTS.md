@@ -18,5 +18,3 @@
 ```sh
 python .agents/local/one-aicoder/skills/one-aicoder-codex/codex_env_check.py --mode check --project-root .
 ```
-
-`--run-selftest` 可额外诊断插件的上游环境，其中包含需要 PyYAML 的通用自测和 Claude Code 发布门禁检查。
