@@ -89,6 +89,13 @@ const PaperTransition = () => {
         // Kill any existing timeline
         if (timelineRef.current) {
             timelineRef.current.kill();
+            timelineRef.current = null;
+        }
+
+        // A canceled room load can return straight to idle without an opening animation.
+        if (teleportPhase === null) {
+            gsap.set(containerRef.current, { opacity: 0, display: 'none' });
+            return;
         }
 
         if (teleportPhase === 'closing') {

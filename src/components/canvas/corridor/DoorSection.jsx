@@ -232,10 +232,10 @@ const DoorSection = ({
     baseboardTexture.wrapS = baseboardTexture.wrapT = THREE.RepeatWrapping;
     baseboardTexture.colorSpace = THREE.SRGBColorSpace;
 
-    // Pre-create baseboard textures via useMemo (same pattern as legTexture above)
     const doorBoardWidth = (WALL_LENGTH - 1.1) / 2;
     const NATURAL_TILE_W = (1582 / 94) * 0.15; // = 2.524 units per natural tile
-    const doorBbTexLeft = useMemo(() => {
+    const thresholdWidth = 1.1;
+    const doorBaseboard = useMemo(() => {
         const tex = baseboardTexture.clone();
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.rotation = 0; // Reset rotation (shared texture may have PI/2 from threshold)
@@ -245,15 +245,21 @@ const DoorSection = ({
         return tex;
     }, [baseboardTexture]);
 
-    const doorBbTexRight = useMemo(() => {
+    const thresholdTexture = useMemo(() => {
         const tex = baseboardTexture.clone();
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.rotation = 0; // Reset rotation (shared texture may have PI/2 from threshold)
         tex.offset.set(0, 0);
         tex.needsUpdate = true;
-        tex.repeat.set(doorBoardWidth / NATURAL_TILE_W, 1);
+        tex.repeat.set(thresholdWidth / NATURAL_TILE_W, 1);
         return tex;
     }, [baseboardTexture]);
+
+    useEffect(() => () => {
+        wallTexture.dispose();
+        doorBaseboard.dispose();
+        thresholdTexture.dispose();
+    }, [wallTexture, doorBaseboard, thresholdTexture]);
 
     // Door dimensions - based on legacy texture aspect ratio (approx 0.376)
     const doorRatio = label === 'THE STUDIO' ? 0.388 : 0.376;
@@ -299,6 +305,8 @@ const DoorSection = ({
 
         return new THREE.ShapeGeometry(wallShape);
     }, [holeWidth, holeHeight, holeOffsetY]);
+
+    useEffect(() => () => wallWithHoleGeometry.dispose(), [wallWithHoleGeometry]);
 
     // Tilt parameters
     const BASE_ROTATION = Math.PI / 2; // 90 degrees - side wall orientation
@@ -1023,7 +1031,7 @@ const DoorSection = ({
                 <mesh position={[wallOffsetX - 1.4, -CORRIDOR_HEIGHT / 2 + 0.075, 0.02]}>
                     <planeGeometry args={[doorBoardWidth, 0.15]} />
                     <meshBasicMaterial color={CORRIDOR.trim}
-                        map={doorBbTexLeft}
+                        map={doorBaseboard}
                         roughness={0.8}
                         side={THREE.DoubleSide}
                     />
@@ -1033,39 +1041,25 @@ const DoorSection = ({
                 <mesh position={[wallOffsetX + 1.4, -CORRIDOR_HEIGHT / 2 + 0.075, 0.02]}>
                     <planeGeometry args={[doorBoardWidth, 0.15]} />
                     <meshBasicMaterial color={CORRIDOR.trim}
-                        map={doorBbTexRight}
+                        map={doorBaseboard}
                         roughness={0.8}
                         side={THREE.DoubleSide}
                     />
                 </mesh>
 
                 {/* === THRESHOLD STRIPE (Próg przy drzwiach bocznych) === */}
-                {(() => {
-                    // Próg leży na podłodze, prostopadle do ściany bocznej
-                    // Szerokość progu = szerokość otworu drzwiowego (~1.1)
-                    const THRESH_W = 1.1;   // Szerokość (wzdłuż X lokalnego = wzdłuż ściany)
-                    const THRESH_D = 0.15;  // Głębokość (wzdłuż Z lokalnego = w głąb korytarza)
-                    const threshTex = baseboardTexture.clone();
-                    threshTex.needsUpdate = true;
-                    threshTex.wrapS = threshTex.wrapT = THREE.RepeatWrapping;
-                    threshTex.rotation = 0;
-                    threshTex.offset.set(0, 0);
-                    threshTex.repeat.set(THRESH_W / NATURAL_TILE_W, 1);
-                    return (
-                        <mesh
-                            position={[wallOffsetX, -CORRIDOR_HEIGHT / 2 + 0.005, 0.02]}
-                            rotation={[-Math.PI / 2, 0, 0]}
-                        >
-                            <planeGeometry args={[THRESH_W, THRESH_D]} />
-                            <meshBasicMaterial color={CORRIDOR.trim}
-                                map={threshTex}
-                                roughness={0.9}
-                                metalness={0}
-                                side={THREE.DoubleSide}
-                            />
-                        </mesh>
-                    );
-                })()}
+                <mesh
+                    position={[wallOffsetX, -CORRIDOR_HEIGHT / 2 + 0.005, 0.02]}
+                    rotation={[-Math.PI / 2, 0, 0]}
+                >
+                    <planeGeometry args={[thresholdWidth, 0.15]} />
+                    <meshBasicMaterial color={CORRIDOR.trim}
+                        map={thresholdTexture}
+                        roughness={0.9}
+                        metalness={0}
+                        side={THREE.DoubleSide}
+                    />
+                </mesh>
 
                 {/* Door and frame - centered on wall */}
                 <group position={[wallOffsetX, -0.4, 0]}>
