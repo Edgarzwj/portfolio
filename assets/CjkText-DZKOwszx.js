@@ -1,0 +1,4 @@
+import{r as m,q as x}from"./index-Bcs9OvXQ.js";import{T as j}from"./Experience-DyAl4urY.js";const C="/portfolio/fonts/NotoSansSC-Bold-subset.otf",y=/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/,T=t=>typeof t=="string"&&y.test(t),p=t=>t==null||typeof t=="boolean"?"":Array.isArray(t)?t.map(p).join(""):typeof t=="string"||typeof t=="number"?String(t):"",l=t=>/[\u2014\u2026\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/.test(t)?1:/[A-Z]/.test(t)?.68:.58,E=(t,r)=>t.split(`
+`).map(e=>{const i=e.match(/(?:[A-Za-z0-9_.\-+#/%]+|[\s\S])[，。、；：！？）」』”》…]*/g)||[],s=[];let o="",n=0;return i.forEach(f=>{const u=[...f].reduce((a,c)=>a+l(c),0);o&&n+u>r&&(s.push(o.trimEnd()),o="",n=0),!(!o&&f===" ")&&(o+=f,n+=u)}),o&&s.push(o.trimEnd()),s.join(`
+`)}).join(`
+`),d=m.forwardRef(({font:t,children:r,...e},i)=>{const s=p(r),o=T(s),{maxWidth:n,fontSize:f}=e,u=o&&n&&f?E(s,n/f):r,a=o?C:t;return x.jsx(j,{ref:i,font:a,...e,children:u})});d.displayName="CjkText";export{d as C};
