@@ -1,4 +1,4 @@
-import{r,V as m,m as f}from"./index-Bcs9OvXQ.js";const y=(a={})=>{const{dirX:n=-1,dirY:s=0,dirZ:l=.1,startDist:u=-5,endDist:c=55,noiseAxes:i="yz"}=a,e=r.useMemo(()=>({uPaintProgress:{value:0},uRoomOrigin:{value:new m(0,0,0)}}),[]),t=i==="xz"?"localPos.xz":i==="xy"?"localPos.xy":"localPos.yz",d=t;return{onBeforeCompile:r.useMemo(()=>o=>{o.uniforms.uPaintProgress=e.uPaintProgress,o.uniforms.uRoomOrigin=e.uRoomOrigin,o.vertexShader=`
+import{r,V as m,m as f}from"./index-BppDoF8Z.js";const y=(a={})=>{const{dirX:n=-1,dirY:s=0,dirZ:l=.1,startDist:u=-5,endDist:c=55,noiseAxes:i="yz"}=a,e=r.useMemo(()=>({uPaintProgress:{value:0},uRoomOrigin:{value:new m(0,0,0)}}),[]),t=i==="xz"?"localPos.xz":i==="xy"?"localPos.xy":"localPos.yz",d=t;return{onBeforeCompile:r.useMemo(()=>o=>{o.uniforms.uPaintProgress=e.uPaintProgress,o.uniforms.uRoomOrigin=e.uRoomOrigin,o.vertexShader=`
             varying vec3 vWorldPositionColor;
             ${o.vertexShader}
         `,o.vertexShader=o.vertexShader.replace("#include <worldpos_vertex>",`
